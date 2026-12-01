@@ -4,7 +4,13 @@
 //
 
 import Foundation
+import UIKit
 import WidgetKit
+
+struct CollectionWidgetPayload {
+    var snapshot: CollectionWidgetSnapshot
+    var coverJPEG: Data?
+}
 
 enum CollectionWidgetSnapshotBuilder {
     static func make(
@@ -12,6 +18,14 @@ enum CollectionWidgetSnapshotBuilder {
         now: Date = Date(),
         calendar: Calendar = .current
     ) -> CollectionWidgetSnapshot {
+        payload(from: puzzles, now: now, calendar: calendar).snapshot
+    }
+
+    static func payload(
+        from puzzles: [Puzzle],
+        now: Date = Date(),
+        calendar: Calendar = .current
+    ) -> CollectionWidgetPayload {
         let inProgress = puzzles.filter { $0.status == .inProgress }
         let working = inProgress.max { rank($0) < rank($1) }
         let featured = working ?? nextTodo(from: puzzles)
@@ -41,6 +55,8 @@ enum CollectionWidgetSnapshotBuilder {
             paceLabels: stats.paceBuckets.map(\.label),
             paceCounts: stats.paceBuckets.map(\.count),
             featuredIsBacklog: isBacklog,
+            nextUpTitle: isBacklog ? nil : nextUpTitle(from: puzzles),
+            featuredHasCover: false,
             featuredPuzzleID: featured?.id,
             featuredTitle: (title?.isEmpty == false) ? title : nil,
             featuredDetail: featured.flatMap { detail(for: $0) },
@@ -54,7 +70,16 @@ enum CollectionWidgetSnapshotBuilder {
         } else {
             snapshot.featuredStatus = snapshot.featuredStatusLine(at: now)
         }
-        return snapshot
+        let coverJPEG = WidgetCoverImage.jpegData(from: featured?.coverImage)
+        snapshot.featuredHasCover = coverJPEG != nil
+        return CollectionWidgetPayload(snapshot: snapshot, coverJPEG: coverJPEG)
+    }
+
+    /// A named to-do that is not on loan, shown under the puzzle already on the table.
+    private static func nextUpTitle(from puzzles: [Puzzle]) -> String? {
+        guard let todo = nextTodo(from: puzzles) else { return nil }
+        let title = todo.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return title.isEmpty ? nil : title
     }
 
     /// A named to-do that is not on loan, so the widget can suggest one when the table is clear.
@@ -116,6 +141,9 @@ enum CollectionWidgetSnapshotBuilder {
         if let pieces = puzzle.pieces, pieces > 0 {
             parts.append("\(pieces.formatted(.number)) pieces")
         }
+        if let brand = puzzle.source?.trimmingCharacters(in: .whitespacesAndNewlines), !brand.isEmpty {
+            parts.append(String(brand.prefix(32)))
+        }
         if puzzle.progressPercent > 0 {
             parts.append("\(puzzle.progressPercent)%")
         }
@@ -133,9 +161,44 @@ enum CollectionWidgetSnapshotBuilder {
     }
 }
 
+extension WidgetDeepLink {
+    /// App-only. The widget target compiles `WidgetDeepLink` and does not link `AppLog`.
+    static func logOpen(_ url: URL) {
+        guard let context = openContext(from: url) else { return }
+        AppLog.shared.info(
+            .ui,
+            eventName: "widget_opened",
+            message: "Widget opened the app.",
+            metadata: [
+                "widget_kind": context.kind,
+                "widget_action": context.action,
+            ]
+        )
+    }
+}
+
+enum WidgetCoverImage {
+    /// Small JPEG for the medium widget. The widget never receives the full photo.
+    static func jpegData(from image: UIImage?, maxPixel: CGFloat = 160) -> Data? {
+        guard let image else { return nil }
+        let size = image.size
+        guard size.width > 1, size.height > 1 else { return nil }
+        let scale = min(1, maxPixel / max(size.width, size.height))
+        let target = CGSize(width: floor(size.width * scale), height: floor(size.height * scale))
+        let thumb = UIGraphicsImageRenderer(size: target).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: target))
+        }
+        return thumb.jpegData(compressionQuality: 0.72)
+    }
+}
+
 enum CollectionWidgetPublisher {
     static func publish(from puzzles: [Puzzle], now: Date = Date()) {
-        let snapshot = CollectionWidgetSnapshotBuilder.make(from: puzzles, now: now)
+        let payload = CollectionWidgetSnapshotBuilder.payload(from: puzzles, now: now)
+        var snapshot = payload.snapshot
+        if !CollectionWidgetSnapshotStore.writeCover(payload.coverJPEG) {
+            snapshot.featuredHasCover = false
+        }
         CollectionWidgetSnapshotStore.publish(snapshot)
         WidgetCenter.shared.reloadTimelines(ofKind: CollectionWidgetSnapshotStore.kind)
         WidgetCenter.shared.reloadTimelines(ofKind: CollectionWidgetSnapshotStore.glanceKind)

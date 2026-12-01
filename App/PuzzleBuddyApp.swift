@@ -35,6 +35,7 @@ struct PuzzleBuddyApp: App {
                 }
                 .onOpenURL { url in
                     WidgetDeepLink.remember(url)
+                    WidgetDeepLink.logOpen(url)
                 }
         }
         .modelContainer(sharedModelContainer)

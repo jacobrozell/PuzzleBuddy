@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import UIKit
 
 struct CollectionWidgetSnapshot: Codable, Equatable {
     var inProgressCount: Int
@@ -31,6 +32,10 @@ struct CollectionWidgetSnapshot: Codable, Equatable {
     var paceCounts: [Int] = []
     /// True when the featured puzzle is a to-do, because nothing is in progress.
     var featuredIsBacklog: Bool = false
+    /// Named to-do waiting behind the puzzle on the table. Empty when that puzzle is already the suggestion.
+    var nextUpTitle: String? = nil
+    /// True when a cover JPEG was written beside this snapshot for the medium widget.
+    var featuredHasCover: Bool = false
     var featuredPuzzleID: UUID? = nil
     var featuredTitle: String? = nil
     var featuredDetail: String? = nil
@@ -112,7 +117,15 @@ struct CollectionWidgetSnapshot: Codable, Equatable {
         if extra > 0 {
             parts.append(extra == 1 ? "1 more in progress" : "\(extra) more in progress")
         }
-        if todoCount > 0 {
+        if let next = nextUpTitle?.trimmingCharacters(in: .whitespacesAndNewlines), !next.isEmpty {
+            parts.append("Next: \(next)")
+            let remaining = max(todoCount - 1, 0)
+            if remaining == 1 {
+                parts.append("1 more to do")
+            } else if remaining > 1 {
+                parts.append("\(remaining) more to do")
+            }
+        } else if todoCount > 0 {
             let count = todoCount
             parts.append(count == 1 ? "1 to do" : "\(count) to do")
         }
@@ -164,6 +177,15 @@ struct CollectionWidgetSnapshot: Codable, Equatable {
             .filter { $0.1 > 0 }
             .map { "\($0.0): \($0.1)." }
         return (["\(total) finished in \(activityYear)."] + months).joined(separator: " ")
+    }
+
+    /// One line for the collection widget so it names the puzzle, not only the counts.
+    var featuredLine: String? {
+        guard let title = featuredTitle?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty else {
+            return nil
+        }
+        if featuredIsBacklog { return "Up next: \(title)" }
+        return "On the table: \(title)"
     }
 
     var puzzlingTimeLabel: String {
@@ -311,6 +333,8 @@ extension CollectionWidgetSnapshot {
         case paceLabels
         case paceCounts
         case featuredIsBacklog
+        case nextUpTitle
+        case featuredHasCover
         case featuredPuzzleID
         case featuredTitle
         case featuredDetail
@@ -341,6 +365,8 @@ extension CollectionWidgetSnapshot {
         paceLabels = try container.decodeIfPresent([String].self, forKey: .paceLabels) ?? []
         paceCounts = try container.decodeIfPresent([Int].self, forKey: .paceCounts) ?? []
         featuredIsBacklog = try container.decodeIfPresent(Bool.self, forKey: .featuredIsBacklog) ?? false
+        nextUpTitle = try container.decodeIfPresent(String.self, forKey: .nextUpTitle)
+        featuredHasCover = try container.decodeIfPresent(Bool.self, forKey: .featuredHasCover) ?? false
         featuredPuzzleID = try container.decodeIfPresent(UUID.self, forKey: .featuredPuzzleID)
         featuredTitle = try container.decodeIfPresent(String.self, forKey: .featuredTitle)
         featuredDetail = try container.decodeIfPresent(String.self, forKey: .featuredDetail)
@@ -371,6 +397,8 @@ extension CollectionWidgetSnapshot {
         try container.encode(paceLabels, forKey: .paceLabels)
         try container.encode(paceCounts, forKey: .paceCounts)
         try container.encode(featuredIsBacklog, forKey: .featuredIsBacklog)
+        try container.encodeIfPresent(nextUpTitle, forKey: .nextUpTitle)
+        try container.encode(featuredHasCover, forKey: .featuredHasCover)
         try container.encodeIfPresent(featuredPuzzleID, forKey: .featuredPuzzleID)
         try container.encodeIfPresent(featuredTitle, forKey: .featuredTitle)
         try container.encodeIfPresent(featuredDetail, forKey: .featuredDetail)
@@ -387,13 +415,64 @@ enum WidgetDeepLink {
     static let pendingDestinationKey = "widgetPendingDestination"
     static let destinationStats = "stats"
     static let destinationPuzzles = "puzzles"
-    static let statsURL = URL(string: "puzzlebuddy://stats")!
+    static let statsURL = URL(string: "puzzlebuddy://stats?widget=collection&action=stats")!
+
+    private static let kinds = ["on_the_table", "collection"]
+    private static let actions = ["in_progress", "next_todo", "empty", "stats"]
 
     static func url(for puzzleID: UUID?) -> URL {
         guard let puzzleID else {
             return URL(string: "puzzlebuddy://collection")!
         }
         return URL(string: "puzzlebuddy://puzzle/\(puzzleID.uuidString)")!
+    }
+
+    /// On the table tap. The query says which widget and why, and never includes the puzzle title.
+    static func tableURL(for snapshot: CollectionWidgetSnapshot) -> URL {
+        let action: String
+        if snapshot.featuredPuzzleID == nil {
+            action = "empty"
+        } else if snapshot.featuredIsBacklog {
+            action = "next_todo"
+        } else {
+            action = "in_progress"
+        }
+        return trackedURL(host: snapshot.featuredPuzzleID == nil ? "collection" : "puzzle", puzzleID: snapshot.featuredPuzzleID, kind: "on_the_table", action: action)
+    }
+
+    static func openContext(from url: URL) -> (kind: String, action: String)? {
+        guard url.scheme == "puzzlebuddy" else { return nil }
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        let kind = items.first(where: { $0.name == "widget" })?.value
+        let action = items.first(where: { $0.name == "action" })?.value
+        if kind != nil || action != nil {
+            guard let kind, let action, kinds.contains(kind), actions.contains(action) else { return nil }
+            return (kind, action)
+        }
+        switch url.host {
+        case destinationStats:
+            return ("collection", "stats")
+        case "collection":
+            return ("on_the_table", "empty")
+        case "puzzle":
+            return puzzleID(from: url) == nil ? nil : ("on_the_table", "in_progress")
+        default:
+            return nil
+        }
+    }
+
+    private static func trackedURL(host: String, puzzleID: UUID?, kind: String, action: String) -> URL {
+        var components = URLComponents()
+        components.scheme = "puzzlebuddy"
+        components.host = host
+        if let puzzleID {
+            components.path = "/\(puzzleID.uuidString)"
+        }
+        components.queryItems = [
+            URLQueryItem(name: "widget", value: kind),
+            URLQueryItem(name: "action", value: action),
+        ]
+        return components.url ?? url(for: puzzleID)
     }
 
     /// Accepts only `puzzlebuddy://puzzle/<uuid>`. Anything else is ignored.
@@ -444,5 +523,36 @@ enum CollectionWidgetSnapshotStore {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         return try? decoder.decode(CollectionWidgetSnapshot.self, from: data)
+    }
+
+    /// Writes the featured cover next to the snapshot. `nil` removes a stale file.
+    @discardableResult
+    static func writeCover(_ data: Data?, directory: URL? = nil) -> Bool {
+        guard let url = coverFileURL(directory: directory) else { return false }
+        guard let data, !data.isEmpty else {
+            try? FileManager.default.removeItem(at: url)
+            return false
+        }
+        do {
+            try data.write(to: url, options: .atomic)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    static func loadCover(directory: URL? = nil) -> UIImage? {
+        guard let url = coverFileURL(directory: directory),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return UIImage(data: data)
+    }
+
+    static func coverFileURL(directory: URL? = nil) -> URL? {
+        if let directory {
+            return directory.appendingPathComponent("featured-cover.jpg")
+        }
+        return FileManager.default
+            .containerURL(forSecurityApplicationGroupIdentifier: appGroupID)?
+            .appendingPathComponent("featured-cover.jpg")
     }
 }

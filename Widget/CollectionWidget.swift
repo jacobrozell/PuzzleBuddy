@@ -61,18 +61,29 @@ struct CollectionWidgetProvider: TimelineProvider {
 }
 
 struct CollectionWidgetView: View {
+    @Environment(\.widgetFamily) private var family
     let entry: CollectionWidgetEntry
 
     var body: some View {
-        ViewThatFits(in: .vertical) {
-            content(showsDetail: true, showsStatus: true, showsProgress: true, titleLines: 2, footerLines: 2)
-            content(showsDetail: true, showsStatus: true, showsProgress: true, titleLines: 2, footerLines: 1)
-            content(showsDetail: false, showsStatus: true, showsProgress: true, titleLines: 2, footerLines: 1)
-            content(showsDetail: true, showsStatus: false, showsProgress: false, titleLines: 1, footerLines: 1)
-            content(showsDetail: false, showsStatus: false, showsProgress: false, titleLines: 1, footerLines: 1)
+        HStack(alignment: .top, spacing: 10) {
+            if family != .systemSmall, let cover = coverImage {
+                Image(uiImage: cover)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 72, height: 72)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .accessibilityHidden(true)
+            }
+            ViewThatFits(in: .vertical) {
+                content(showsDetail: true, showsStatus: true, showsProgress: true, titleLines: 2, footerLines: 2)
+                content(showsDetail: true, showsStatus: true, showsProgress: true, titleLines: 2, footerLines: 1)
+                content(showsDetail: false, showsStatus: true, showsProgress: true, titleLines: 2, footerLines: 1)
+                content(showsDetail: true, showsStatus: false, showsProgress: false, titleLines: 1, footerLines: 1)
+                content(showsDetail: false, showsStatus: false, showsProgress: false, titleLines: 1, footerLines: 1)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .widgetURL(WidgetDeepLink.url(for: entry.snapshot.featuredPuzzleID))
+        .widgetURL(WidgetDeepLink.tableURL(for: entry.snapshot))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
     }
@@ -122,7 +133,13 @@ struct CollectionWidgetView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(footerLines)
+                .minimumScaleFactor(0.7)
         }
+    }
+
+    private var coverImage: UIImage? {
+        guard entry.snapshot.featuredHasCover else { return nil }
+        return CollectionWidgetSnapshotStore.loadCover()
     }
 
     private var showsStatusLine: Bool {

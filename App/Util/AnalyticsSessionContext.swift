@@ -7,22 +7,22 @@ import Foundation
 
 /// Once-per-cold-start session snapshot + days-since-last-open bucket.
 enum AnalyticsSessionContext {
-    private static let lastOpenKey = "PuzzleBuddy.AnalyticsLastOpenAt"
+    static let lastOpenKey = "PuzzleBuddy.AnalyticsLastOpenAt"
     private static var didLogSnapshot = false
     private static var pendingDaysBucket: String?
 
-    static func beginSession() {
-        guard pendingDaysBucket == nil else { return }
-        pendingDaysBucket = consumeDaysSinceLastOpenBucket()
+    static func beginSession(defaults: UserDefaults = .standard) {
+        _ = bucketResolvingStoredOpen(defaults: defaults)
     }
 
-    static func logSnapshotIfNeeded(puzzles: [Puzzle]) {
+    static func logSnapshotIfNeeded(puzzles: [Puzzle], defaults: UserDefaults = .standard) {
         guard !didLogSnapshot else { return }
         didLogSnapshot = true
 
         var metadata = PuzzleAnalyticsMetadata.collectionSnapshotMetadata(for: puzzles)
-        metadata["days_since_last_open_bucket"] = pendingDaysBucket
-            ?? PuzzleAnalyticsMetadata.daysSinceLastOpenBucket(days: nil)
+        // Read the stored open here. The list can load before RootView begins the session,
+        // and a nil pending bucket used to be reported as a first open.
+        metadata["days_since_last_open_bucket"] = bucketResolvingStoredOpen(defaults: defaults)
 
         AppLog.shared.info(
             .app,
@@ -39,9 +39,17 @@ enum AnalyticsSessionContext {
         pendingDaysBucket = nil
     }
 
-    private static func consumeDaysSinceLastOpenBucket() -> String {
+    /// Uses the in-memory bucket when this process already resolved it, otherwise
+    /// reads and then stamps the last-open date.
+    static func bucketResolvingStoredOpen(defaults: UserDefaults = .standard) -> String {
+        if pendingDaysBucket == nil {
+            pendingDaysBucket = consumeDaysSinceLastOpenBucket(defaults: defaults)
+        }
+        return pendingDaysBucket ?? PuzzleAnalyticsMetadata.daysSinceLastOpenBucket(days: nil)
+    }
+
+    private static func consumeDaysSinceLastOpenBucket(defaults: UserDefaults) -> String {
         let now = Date()
-        let defaults = UserDefaults.standard
         let previous = defaults.object(forKey: lastOpenKey) as? Date
         let bucket: String
         if let previous {

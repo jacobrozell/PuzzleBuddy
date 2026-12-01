@@ -277,4 +277,51 @@ final class AppLoggingTests: XCTestCase {
         )
         XCTAssertNil(mapped)
     }
+
+    func testWidgetOpenIsAllowlistedWithoutThePuzzleIdentity() {
+        let mapped = PuzzleAnalyticsEventMapping.map(
+            eventName: "widget_opened",
+            category: .ui,
+            metadata: [
+                "widget_kind": "on_the_table",
+                "widget_action": "next_todo",
+                "puzzle_title": "Coastal Town",
+            ],
+            appVersion: "1.2.0"
+        )
+        XCTAssertEqual(mapped?.name, "widget_opened")
+        XCTAssertEqual(mapped?.parameters["widget_kind"] as? String, "on_the_table")
+        XCTAssertEqual(mapped?.parameters["widget_action"] as? String, "next_todo")
+        XCTAssertNil(mapped?.parameters["puzzle_title"])
+    }
+
+    func testSessionSnapshotReadsTheStoredOpenWhenBeginSessionHasNotRun() {
+        let name = "AnalyticsSession.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        defer {
+            defaults.removePersistentDomain(forName: name)
+            AnalyticsSessionContext.resetForTesting()
+        }
+
+        defaults.set(
+            Date().addingTimeInterval(-40 * 24 * 60 * 60),
+            forKey: AnalyticsSessionContext.lastOpenKey
+        )
+        AnalyticsSessionContext.resetForTesting()
+        XCTAssertEqual(AnalyticsSessionContext.bucketResolvingStoredOpen(defaults: defaults), "31_plus")
+        XCTAssertEqual(AnalyticsSessionContext.bucketResolvingStoredOpen(defaults: defaults), "31_plus")
+
+        AnalyticsSessionContext.resetForTesting()
+        XCTAssertEqual(AnalyticsSessionContext.bucketResolvingStoredOpen(defaults: defaults), "0")
+
+        let freshName = "AnalyticsSessionFresh.\(UUID().uuidString)"
+        let fresh = UserDefaults(suiteName: freshName)!
+        fresh.removePersistentDomain(forName: freshName)
+        defer { fresh.removePersistentDomain(forName: freshName) }
+        AnalyticsSessionContext.resetForTesting()
+        XCTAssertEqual(AnalyticsSessionContext.bucketResolvingStoredOpen(defaults: fresh), "first_open")
+        AnalyticsSessionContext.resetForTesting()
+        XCTAssertEqual(AnalyticsSessionContext.bucketResolvingStoredOpen(defaults: fresh), "0")
+    }
 }

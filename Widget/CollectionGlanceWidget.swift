@@ -101,7 +101,12 @@ struct CollectionGlanceView: View {
             Text(smallLine(snapshot.todoCount, singular: "to do", plural: "to do"))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
-            if let insight = snapshot.insightLines.first {
+            if snapshot.completionsThisMonth > 0 {
+                Text(finishedThisMonth)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            } else if let insight = snapshot.insightLines.first {
                 Text(insight)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
@@ -121,6 +126,7 @@ struct CollectionGlanceView: View {
     private func mediumStack(showsInsights: Bool, showsFootnote: Bool) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             collectionHeader
+            featuredLine
             WidgetShareBar(segments: WidgetShelf.segments(for: snapshot))
             shelfCounts
             if showsInsights {
@@ -154,6 +160,7 @@ struct CollectionGlanceView: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             collectionHeader
+            featuredLine
             WidgetShareBar(segments: WidgetShelf.segments(for: snapshot))
             shelfCounts
             if showsChart, snapshot.showsYearChart {
@@ -195,6 +202,22 @@ struct CollectionGlanceView: View {
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private var featuredLine: some View {
+        if let line = snapshot.featuredLine {
+            Text(line)
+                .font(.caption)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+    }
+
+    private var finishedThisMonth: String {
+        snapshot.completionsThisMonth == 1
+            ? "1 finished this month"
+            : "\(snapshot.completionsThisMonth) finished this month"
     }
 
     private var collectionHeader: some View {
@@ -278,13 +301,16 @@ struct CollectionGlanceView: View {
         if snapshot.totalCount == 0 {
             return "No puzzles yet. Add one in Puzzle Buddy to see your shelf."
         }
-        var parts = [
-            totalLabel,
+        var parts = [totalLabel]
+        if let featured = snapshot.featuredLine {
+            parts.append(featured)
+        }
+        parts.append(contentsOf: [
             "\(snapshot.todoCount) to do",
             "\(snapshot.inProgressCount) in progress",
             "\(snapshot.completedCount) done",
             "\(snapshot.wishlistCount) on the wishlist",
-        ]
+        ])
         if let footnote = snapshot.glanceFootnote {
             parts.append(footnote)
         }

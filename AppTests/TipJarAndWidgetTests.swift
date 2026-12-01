@@ -3,6 +3,7 @@
 //  Puzzle BuddyTests
 //
 
+import UIKit
 import XCTest
 @testable import PuzzleBuddy
 
@@ -161,6 +162,8 @@ final class TipJarAndWidgetTests: XCTestCase {
         XCTAssertEqual(snapshot.insightLines, [])
         XCTAssertEqual(snapshot.paceLabels, [])
         XCTAssertFalse(snapshot.featuredIsBacklog)
+        XCTAssertNil(snapshot.nextUpTitle)
+        XCTAssertFalse(snapshot.featuredHasCover)
         XCTAssertFalse(snapshot.showsPaceChart)
     }
 
@@ -326,5 +329,80 @@ final class TipJarAndWidgetTests: XCTestCase {
         XCTAssertTrue(snapshot.showsPaceChart)
         XCTAssertEqual(snapshot.paceSpokenSummary, "Your pace. Quick finish: 1.")
         XCTAssertEqual(snapshot.featuredDetail, "\(500.formatted(.number)) pieces · 40% · Missing pieces")
+        XCTAssertEqual(snapshot.featuredLine, "On the table: Mountain Lake")
+        XCTAssertNil(snapshot.nextUpTitle)
+    }
+
+    func testWidgetNamesTheNextToDoBehindThePuzzleOnTheTable() {
+        let running = Puzzle.fixture(name: "Mountain Lake", pieces: 1000)
+        running.status = .inProgress
+        running.source = "Ravensburger"
+        let waiting = Puzzle.fixture(name: "Alpine", pieces: 500)
+        waiting.status = .todo
+        let later = Puzzle.fixture(name: "Zebra", pieces: 200)
+        later.status = .todo
+
+        let snapshot = CollectionWidgetSnapshotBuilder.make(from: [later, running, waiting])
+
+        XCTAssertEqual(snapshot.nextUpTitle, "Alpine")
+        XCTAssertEqual(snapshot.featuredDetail, "\(1000.formatted(.number)) pieces · Ravensburger")
+        XCTAssertEqual(snapshot.tableFooter, "Next: Alpine · 1 more to do")
+        XCTAssertEqual(snapshot.featuredLine, "On the table: Mountain Lake")
+        let url = WidgetDeepLink.tableURL(for: snapshot)
+        XCTAssertEqual(WidgetDeepLink.puzzleID(from: url), running.id)
+        XCTAssertEqual(WidgetDeepLink.openContext(from: url)?.kind, "on_the_table")
+        XCTAssertEqual(WidgetDeepLink.openContext(from: url)?.action, "in_progress")
+    }
+
+    func testWidgetOpenContextStaysOnTheKnownActions() {
+        let backlog = CollectionWidgetSnapshotBuilder.make(from: {
+            let next = Puzzle.fixture(name: "Alpine", pieces: 500)
+            next.status = .todo
+            return [next]
+        }())
+        let nextURL = WidgetDeepLink.tableURL(for: backlog)
+        XCTAssertEqual(WidgetDeepLink.openContext(from: nextURL)?.action, "next_todo")
+
+        var empty = CollectionWidgetSnapshot.empty
+        empty.featuredPuzzleID = nil
+        let emptyURL = WidgetDeepLink.tableURL(for: empty)
+        XCTAssertEqual(WidgetDeepLink.openContext(from: emptyURL)?.action, "empty")
+        XCTAssertNil(WidgetDeepLink.puzzleID(from: emptyURL))
+
+        XCTAssertEqual(WidgetDeepLink.openContext(from: WidgetDeepLink.statsURL)?.action, "stats")
+        XCTAssertEqual(
+            WidgetDeepLink.openContext(from: URL(string: "puzzlebuddy://stats")!)?.kind,
+            "collection"
+        )
+        let badID = URL(string: "puzzlebuddy://puzzle/nope?widget=on_the_table&action=in_progress")!
+        XCTAssertNil(WidgetDeepLink.puzzleID(from: badID))
+        XCTAssertEqual(WidgetDeepLink.openContext(from: badID)?.action, "in_progress")
+        XCTAssertNil(WidgetDeepLink.openContext(from: URL(string: "puzzlebuddy://stats?widget=collection&action=secret")!))
+    }
+
+    func testWidgetCoverThumbnailRoundTripsAndClears() throws {
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 400, height: 200)).image { context in
+            UIColor.systemTeal.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 400, height: 200))
+        }
+        let jpeg = try XCTUnwrap(WidgetCoverImage.jpegData(from: image))
+        XCTAssertLessThan(jpeg.count, 80_000)
+
+        let puzzle = Puzzle.fixture(name: "Lake", pieces: 1000)
+        puzzle.status = .inProgress
+        puzzle.image = image
+        let payload = CollectionWidgetSnapshotBuilder.payload(from: [puzzle])
+        XCTAssertTrue(payload.snapshot.featuredHasCover)
+        XCTAssertNotNil(payload.coverJPEG)
+
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("widget-cover-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        XCTAssertTrue(CollectionWidgetSnapshotStore.writeCover(jpeg, directory: directory))
+        XCTAssertNotNil(CollectionWidgetSnapshotStore.loadCover(directory: directory))
+        XCTAssertFalse(CollectionWidgetSnapshotStore.writeCover(nil, directory: directory))
+        XCTAssertNil(CollectionWidgetSnapshotStore.loadCover(directory: directory))
     }
 }

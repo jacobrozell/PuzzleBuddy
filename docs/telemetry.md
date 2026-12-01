@@ -10,7 +10,7 @@ Authoritative reference for logging, Firebase Analytics, and Firebase Crashlytic
 
 **Pattern:** Matches [Dart Buddy](https://github.com/jacobrozell/Dart-Buddy) — single `AppLog` / `AppLogger` API, allowlisted remote events, Release-only collection by default.
 
-**Last updated:** 2026-10-27
+**Last updated:** 2026-12-01
 
 ---
 
@@ -127,8 +127,9 @@ Defined in `PuzzleAnalyticsEventMapping.allowlistedEvents`:
 | `onboarding_skipped` | same | `OnboardingView` | Skip on page 1 (no `onboarding_completed`) |
 | `demo_data_loaded` | same | `PuzzleStore.loadDemoPuzzles` | Demo collection loaded |
 | `demo_data_removed` | same | `PuzzleStore.removeDemoPuzzles` | Demo collection removed |
-| `session_snapshot` | same | `AnalyticsSessionContext` after first list load | Once per cold start; collection + days-since-open |
+| `session_snapshot` | same | `AnalyticsSessionContext` after first list load | Once per cold start; collection + days-since-open. The snapshot reads the stored last open itself, so a list load that wins the race with `beginSession` still reports the real gap |
 | `milestone_reached` | same | `AnalyticsMilestones` / stats banner | Once per `milestone_id` |
+| `widget_opened` | same | `WidgetDeepLink.logOpen` | Home screen widget tap. `widget_kind` + `widget_action`. No puzzle id or title. Android allowlists it and does not fire it |
 
 Events **not** in this set are logged to os.log only (never sent to Firebase Analytics).
 
@@ -166,6 +167,8 @@ Only these metadata keys are forwarded (max 100 chars each):
 | `milestone_id` | `milestone_reached` |
 | `reason` | `puzzle_timer_paused` — `pause`, `reset`, `other_started`, `status_left` |
 | `duration_bucket` | `puzzle_timer_paused` — `under_15m`, `15m_1h`, `1h_3h`, `over_3h` (no raw seconds) |
+| `widget_kind` | `widget_opened` — `on_the_table`, `collection` |
+| `widget_action` | `widget_opened` — `in_progress`, `next_todo`, `empty`, `stats` |
 
 ### User properties
 

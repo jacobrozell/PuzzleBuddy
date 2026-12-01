@@ -131,6 +131,7 @@ enum PuzzleAnalyticsEventMapping {
         "demo_data_removed",
         "session_snapshot",
         "milestone_reached",
+        "widget_opened",
     ]
 
     private static let allowlistedParameterKeys: Set<String> = [
@@ -168,6 +169,8 @@ enum PuzzleAnalyticsEventMapping {
         "milestone_id",
         "reason",
         "duration_bucket",
+        "widget_kind",
+        "widget_action",
     ]
 
     static func map(

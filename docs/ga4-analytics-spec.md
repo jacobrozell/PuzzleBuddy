@@ -262,8 +262,8 @@ Canonical keys for allowlists on iOS (`AppLogging.swift`) and Android (`Analytic
 |-----|--------|---------|
 | `timer_duration_bucket` | `puzzle_timer_stopped` | In-app timer |
 | `ocr_outcome` | `box_photo_ocr_completed` | Box OCR |
-| `widget_kind` | `widget_opened` | Home screen widget |
-| `widget_action` | `widget_opened` | pick random / in-progress |
+| `widget_kind` | `widget_opened` | `on_the_table`, `collection`. Shipped in 1.2.0 |
+| `widget_action` | `widget_opened` | `in_progress`, `next_todo`, `empty`, `stats`. Shipped in 1.2.0 |
 
 ---
 

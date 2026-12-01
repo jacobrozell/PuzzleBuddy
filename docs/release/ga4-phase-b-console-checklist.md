@@ -127,6 +127,10 @@ For each: **Scope = Event**, **Event parameter** = name exactly as shown (snake_
 | 19 | `difficulty` | Difficulty | `puzzle_completion_recorded` |
 | 20 | `rating_bucket` | Rating bucket | `puzzle_completion_recorded` |
 | 21 | `has_missing_pieces` | Missing pieces | `puzzle_completion_recorded` |
+| 22 | `reason` | Timer pause reason | `puzzle_timer_paused` |
+| 23 | `duration_bucket` | Timer duration bucket | `puzzle_timer_paused` |
+| 24 | `widget_kind` | Widget kind | `widget_opened` |
+| 25 | `widget_action` | Widget action | `widget_opened` |
 
 Rows for counts / buckets / `milestone_id` are under **Do this now** above.
 
