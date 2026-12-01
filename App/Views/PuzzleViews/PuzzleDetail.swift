@@ -58,7 +58,7 @@ struct PuzzleDetail: View {
             if isEditable, let editFormVm {
                 PuzzleFormInternal(formVm: editFormVm, allPuzzles: ps.puzzles)
                     .keyboardDismissToolbar()
-                    .adaptiveScrollChrome()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView {
                     DetailView(

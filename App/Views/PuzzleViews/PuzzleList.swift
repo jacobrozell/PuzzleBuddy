@@ -333,9 +333,8 @@ struct PuzzleList: View {
                 Label("Check duplicate", systemImage: "barcode.viewfinder")
             }
             .accessibilityLabel("Check duplicate")
-            .accessibilityHint("Scan a barcode to see if you already own this puzzle while shopping")
+            .accessibilityHint("Scan or type a barcode to see if you already own this puzzle")
             .optionalAccessibilityIdentifier(A11yID.checkDuplicateButton)
-            .disabled(!ProductService.isBarcodeScanEnabled && !AppInfo.isUITesting)
         }
     }
 
@@ -355,7 +354,6 @@ struct PuzzleList: View {
                 } label: {
                     Label("Check duplicate", systemImage: "barcode.viewfinder")
                 }
-                .disabled(!ProductService.isBarcodeScanEnabled && !AppInfo.isUITesting)
             }
 
             Section("Share") {

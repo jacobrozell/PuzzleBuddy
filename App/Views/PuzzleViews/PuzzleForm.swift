@@ -481,7 +481,6 @@ struct PuzzleFormInternal: View {
                 Text("Condition")
             }
         }
-        .adaptiveScrollChrome()
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .background(Brand.background)

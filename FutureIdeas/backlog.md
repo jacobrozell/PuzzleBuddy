@@ -72,7 +72,7 @@ These are the gaps that are not already a row above. Artist, SKU, box-photo OCR,
 |------|--------------------|
 | **Storage location** | On `release/1.2.0`. Free text, included in search, shown on the list and detail. Not a shelf map. |
 | **Swipe between puzzles** | **1.3.0.** Puzzle Tracker 7.6. Detail opens one puzzle. Swipe moves to the next and previous in the current list. No schema. Stays out of 1.2.0 so the gesture can be checked on iPhone, iPad, and Android, including VoiceOver and the swipes already on the detail screen. |
-| **Sale price** | Disposition already includes Sold, and purchase price exists. No amount for what it sold for. One optional number, shown when disposition is Sold. |
+| **Sale price** | Parked. Disposition already includes Sold, and purchase price exists, but there is no amount for what it sold for. One optional number, shown only when disposition is Sold, would need another schema version. Not scheduled: it is unclear how many casual collectors sell puzzles. |
 | **Type a barcode in Check duplicate** | On `release/1.2.0`. Check duplicate takes 6 to 14 digits when the camera cannot read the box. |
 | **Widget opens Check duplicate** | On `release/1.2.0`. An empty On the table opens Check duplicate. The medium widget keeps a Check duplicate button while a puzzle is showing. It does not scan inside the widget. |
 
