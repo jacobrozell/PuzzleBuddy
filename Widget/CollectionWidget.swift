@@ -23,7 +23,7 @@ struct CollectionWidget: Widget {
                 }
         }
         .configurationDisplayName("On the table")
-        .description("The puzzle you’re working on, or the next one on the shelf.")
+        .description("The puzzle you’re working on. Nothing on the table opens Check duplicate.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -65,21 +65,32 @@ struct CollectionWidgetView: View {
     let entry: CollectionWidgetEntry
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            if family != .systemSmall, let cover = coverImage {
-                Image(uiImage: cover)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 72, height: 72)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .top, spacing: 10) {
+                if family != .systemSmall, let cover = coverImage {
+                    Image(uiImage: cover)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 72, height: 72)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .accessibilityHidden(true)
+                }
+                ViewThatFits(in: .vertical) {
+                    content(showsDetail: true, showsStatus: true, showsProgress: true, titleLines: 2, footerLines: 2)
+                    content(showsDetail: true, showsStatus: true, showsProgress: true, titleLines: 2, footerLines: 1)
+                    content(showsDetail: false, showsStatus: true, showsProgress: true, titleLines: 2, footerLines: 1)
+                    content(showsDetail: true, showsStatus: false, showsProgress: false, titleLines: 1, footerLines: 1)
+                    content(showsDetail: false, showsStatus: false, showsProgress: false, titleLines: 1, footerLines: 1)
+                }
             }
-            ViewThatFits(in: .vertical) {
-                content(showsDetail: true, showsStatus: true, showsProgress: true, titleLines: 2, footerLines: 2)
-                content(showsDetail: true, showsStatus: true, showsProgress: true, titleLines: 2, footerLines: 1)
-                content(showsDetail: false, showsStatus: true, showsProgress: true, titleLines: 2, footerLines: 1)
-                content(showsDetail: true, showsStatus: false, showsProgress: false, titleLines: 1, footerLines: 1)
-                content(showsDetail: false, showsStatus: false, showsProgress: false, titleLines: 1, footerLines: 1)
+            if family != .systemSmall, hasFeaturedPuzzle {
+                Link(destination: WidgetDeepLink.checkDuplicateURL) {
+                    Label("Check duplicate", systemImage: "barcode.viewfinder")
+                        .font(.caption2.weight(.semibold))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(.thinMaterial, in: Capsule())
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -127,6 +138,10 @@ struct CollectionWidgetView: View {
                 Text("Nothing on the table")
                     .font(.headline)
                     .lineLimit(titleLines)
+                Text("Check duplicate")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
             Spacer(minLength: 0)
             Text(entry.snapshot.tableFooter)
@@ -171,6 +186,7 @@ struct CollectionWidgetView: View {
             parts.append(headline)
         } else {
             parts.append("Nothing on the table")
+            parts.append("Check duplicate")
         }
         if let detail = entry.snapshot.featuredDetail {
             parts.append(detail)

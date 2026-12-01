@@ -20,6 +20,7 @@ struct ShoppingModeView: View {
     @State private var scanSessionID = UUID()
     @State private var scansTotal = 0
     @State private var duplicatesFound = 0
+    @State private var typedBarcode = ""
 
     var body: some View {
         NavigationStack {
@@ -54,7 +55,7 @@ struct ShoppingModeView: View {
                     ContentUnavailableView(
                         "Scanner unavailable",
                         systemImage: "barcode.viewfinder",
-                        description: Text("Barcode scanning needs a device with a camera. Enter barcodes manually when adding a puzzle.")
+                        description: Text("Barcode scanning needs a device with a camera. Type the barcode below.")
                     )
                 }
 
@@ -104,7 +105,39 @@ struct ShoppingModeView: View {
                 }
             }
             .accessibilityIdentifier(A11yID.shoppingModeSheet)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if scanResult == nil {
+                    typedBarcodeBar
+                }
+            }
         }
+    }
+
+    private var typedBarcodeBar: some View {
+        HStack(spacing: DS.Spacing.s2) {
+            TextField("Type barcode", text: $typedBarcode)
+                .keyboardType(.numberPad)
+                .textContentType(.none)
+                .accessibilityLabel("Barcode")
+                .accessibilityHint("Type 6 to 14 digits when the camera cannot read the box.")
+                .accessibilityIdentifier(A11yID.shoppingModeBarcodeField)
+                .onChange(of: typedBarcode) { _, newValue in
+                    let digits = String(newValue.filter(\.isNumber).prefix(BarcodeNormalizer.maxLength))
+                    if digits != newValue {
+                        typedBarcode = digits
+                    }
+                }
+            Button("Check") {
+                handleScan(typedBarcode)
+                if BarcodeNormalizer.normalize(typedBarcode) != nil {
+                    typedBarcode = ""
+                }
+            }
+            .disabled(BarcodeNormalizer.normalize(typedBarcode) == nil)
+            .accessibilityIdentifier(A11yID.shoppingModeBarcodeCheckButton)
+        }
+        .padding(DS.Spacing.s3)
+        .background(.ultraThinMaterial)
     }
 
     private var shoppingSessionBanner: some View {

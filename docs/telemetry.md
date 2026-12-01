@@ -168,7 +168,7 @@ Only these metadata keys are forwarded (max 100 chars each):
 | `reason` | `puzzle_timer_paused` — `pause`, `reset`, `other_started`, `status_left` |
 | `duration_bucket` | `puzzle_timer_paused` — `under_15m`, `15m_1h`, `1h_3h`, `over_3h` (no raw seconds) |
 | `widget_kind` | `widget_opened` — `on_the_table`, `collection` |
-| `widget_action` | `widget_opened` — `in_progress`, `next_todo`, `empty`, `stats` |
+| `widget_action` | `widget_opened` — `in_progress`, `next_todo`, `empty`, `stats`, `check_duplicate` |
 
 ### User properties
 

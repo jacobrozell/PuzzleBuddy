@@ -116,6 +116,9 @@ struct PuzzleTabbar: View {
             tab = .stats
         case WidgetDeepLink.destinationPuzzles:
             tab = .puzzles
+        case WidgetDeepLink.destinationCheckDuplicate:
+            tab = .puzzles
+            browse.showShoppingMode = true
         default:
             return
         }

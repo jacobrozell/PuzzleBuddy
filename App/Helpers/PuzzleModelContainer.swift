@@ -20,7 +20,7 @@ enum PuzzleModelContainer {
 
     /// Versioned schema used for on-disk opens with `PuzzleMigrationPlan`.
     static var versionedSchema: Schema {
-        Schema(versionedSchema: PuzzleSchemaV3.self)
+        Schema(versionedSchema: PuzzleSchemaV4.self)
     }
 
     /// 1.0.0 production opener: unversioned three-model schema (no FriendRecord, no plan).
@@ -209,8 +209,11 @@ enum PuzzleModelContainer {
             .filter { $0.puzzleID == record.id }
             .sorted { $0.sortOrder < $1.sortOrder }
             .map { photo in
-                var mapped = PuzzlePhoto(sortOrder: photo.sortOrder)
-                mapped.id = photo.id
+                var mapped = PuzzlePhoto(
+                    id: photo.id,
+                    sortOrder: photo.sortOrder,
+                    createdAt: photo.createdAt
+                )
                 if let data = photo.imageData, let image = UIImage(data: data) {
                     mapped.image = image
                 }

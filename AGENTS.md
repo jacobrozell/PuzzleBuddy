@@ -154,7 +154,7 @@ See `UITestSupport.swift` and `UITestLaunch` in UI test target.
 5. Add/update tests: `PuzzleSerializationTests`, `PuzzlePersistenceTests`, `PuzzleMigrationPlanTests` (and a Vn→V{n+1} disk test when migrating).
 6. Update [docs/features.md](docs/features.md) field tables if user-visible; update the migration doc.
 
-**Current lock:** `PuzzleSchemaV3` (timer stopwatch fields) with lightweight V1→V2→V3. V1 and V2 are nested frozen copies — never edit them. V3 shipped in 1.1.0. Freeze V3 the same way before the session redesign, which needs the next schema version. Plan: [docs/implementation/1.2.0-timer-redesign.md](docs/implementation/1.2.0-timer-redesign.md).
+**Current lock:** `PuzzleSchemaV4` (optional `storageLocation`) with lightweight V1→V2→V3→V4. V1, V2, and V3 are nested frozen copies — never edit them. V3 is the 1.1.0 stopwatch store. Timer sessions need the next schema version after V4. Plan: [docs/implementation/1.2.0-timer-redesign.md](docs/implementation/1.2.0-timer-redesign.md). Disk coverage: [docs/swiftdata-migrations.md](docs/swiftdata-migrations.md).
 
 ---
 

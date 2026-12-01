@@ -43,11 +43,11 @@ Do not reopen those as gaps.
 
 | Their feature | Ours today | Decision |
 |---------------|------------|----------|
-| Storage location | Notes only | **Build later.** `storageLocation`, searchable. Garage spec already describes it. |
-| Swipe between puzzles on detail (PT 7.6) | Open one puzzle at a time | **Build later.** No schema. Helps the people who edit a lot. |
+| Storage location | Free text, searchable, on the list and detail | **On `release/1.2.0`.** Optional `storageLocation`. |
+| Swipe between puzzles on detail (PT 7.6) | Open one puzzle at a time | **1.3.0.** No schema. Check iPhone, iPad, and Android before it ships. |
 | Sale price when a puzzle is sold | Disposition includes Sold. Purchase price exists. No sale amount. | **Build later.** One optional amount. |
-| Type a barcode in the shopping scanner (PT 7.5) | Camera in Check duplicate. Typing exists on the add form. | **Build later.** Same screen as the scan queue, not a new scanner. |
-| Widget button that starts a scan (PT 7.7) | Widget opens the puzzle or Stats | **Build later.** A deep link into Check duplicate. Adds and scans are the heavy actions. |
+| Type a barcode in the shopping scanner (PT 7.5) | Check duplicate takes 6 to 14 digits | **On `release/1.2.0`.** Same screen as the camera. |
+| Widget button that starts a scan (PT 7.7) | Empty On the table opens Check duplicate. Medium widget has a button. | **On `release/1.2.0`.** The widget does not scan by itself. |
 | Box photo → fields (IPDb assistant) | Not built | **Already planned.** [box-photo-ocr.md](../specs/planned/box-photo-ocr.md) |
 | Artist, separate from brand | Not a field | **Already planned.** Backlog. |
 | Manufacturer ID / SKU | Barcode, or notes | **Already planned.** |

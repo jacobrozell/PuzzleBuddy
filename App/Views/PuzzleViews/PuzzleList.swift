@@ -700,7 +700,7 @@ struct PuzzleList: View {
                 .foregroundStyle(Brand.textSecondary)
                 .accessibilityHidden(true)
 
-            TextField("Search name, brand, store, tag, or barcode", text: $searchText)
+            TextField("Search name, brand, store, location, tag, or barcode", text: $searchText)
                 .textFieldStyle(.plain)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)

@@ -95,6 +95,7 @@ enum DemoDataCatalog {
         )
         puzzle.status = .inProgress
         puzzle.progressPercent = 45
+        puzzle.storageLocation = "Puzzle table"
         puzzle.source = "Ravensburger"
         puzzle.barcode = "012345678907"
         puzzle.purchaseLocation = "Thrift store"

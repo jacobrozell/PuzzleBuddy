@@ -38,6 +38,7 @@ struct PuzzleExportRecord: Codable, Equatable {
     let completionDate: Date
     let startDate: Date?
     let notes: String?
+    let storageLocation: String?
     let source: String?
     let purchaseLocation: String?
     let purchasePrice: Double?
@@ -156,6 +157,7 @@ enum PuzzleCollectionExporter {
             completionDate: puzzle.completionDate,
             startDate: puzzle.startDate,
             notes: puzzle.notes,
+            storageLocation: puzzle.storageLocation,
             source: puzzle.source,
             purchaseLocation: puzzle.purchaseLocation,
             purchasePrice: puzzle.purchasePrice,

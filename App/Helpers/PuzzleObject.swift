@@ -99,6 +99,7 @@ class Puzzle: ObservableObject {
     @Published var status: Status = .todo
     @Published var hasMissingPieces: Bool = false
     @Published var notes: String? = nil
+    @Published var storageLocation: String? = nil
     @Published var source: String? = nil
     @Published var purchaseLocation: String? = nil
     @Published var releaseYear: Int? = nil
@@ -158,6 +159,7 @@ class Puzzle: ObservableObject {
                   startDate: Date? = nil,
                   hasMissingPieces: Bool = false,
                   notes: String? = nil,
+                  storageLocation: String? = nil,
                   source: String? = nil,
                   purchaseLocation: String? = nil,
                   releaseYear: Int? = nil,
@@ -195,6 +197,7 @@ class Puzzle: ObservableObject {
         self.status = status
         self.hasMissingPieces = hasMissingPieces
         self.notes = notes
+        self.storageLocation = storageLocation
         self.source = source
         self.purchaseLocation = purchaseLocation
         self.releaseYear = releaseYear
@@ -278,6 +281,7 @@ class Puzzle: ObservableObject {
             startDate: startDate,
             hasMissingPieces: hasMissingPieces,
             notes: notes,
+            storageLocation: storageLocation,
             source: source,
             purchaseLocation: purchaseLocation,
             releaseYear: releaseYear,

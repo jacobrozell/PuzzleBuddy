@@ -366,8 +366,14 @@ final class TipJarAndWidgetTests: XCTestCase {
         var empty = CollectionWidgetSnapshot.empty
         empty.featuredPuzzleID = nil
         let emptyURL = WidgetDeepLink.tableURL(for: empty)
-        XCTAssertEqual(WidgetDeepLink.openContext(from: emptyURL)?.action, "empty")
+        XCTAssertEqual(emptyURL, WidgetDeepLink.checkDuplicateURL)
+        XCTAssertEqual(WidgetDeepLink.openContext(from: emptyURL)?.action, "check_duplicate")
         XCTAssertNil(WidgetDeepLink.puzzleID(from: emptyURL))
+        let defaults = UserDefaults(suiteName: "WidgetDeepLinkTests")!
+        defaults.removePersistentDomain(forName: "WidgetDeepLinkTests")
+        WidgetDeepLink.remember(emptyURL, defaults: defaults)
+        XCTAssertEqual(defaults.string(forKey: WidgetDeepLink.pendingDestinationKey), WidgetDeepLink.destinationCheckDuplicate)
+        XCTAssertNil(defaults.string(forKey: WidgetDeepLink.pendingPuzzleIDKey))
 
         XCTAssertEqual(WidgetDeepLink.openContext(from: WidgetDeepLink.statsURL)?.action, "stats")
         XCTAssertEqual(

@@ -415,10 +415,12 @@ enum WidgetDeepLink {
     static let pendingDestinationKey = "widgetPendingDestination"
     static let destinationStats = "stats"
     static let destinationPuzzles = "puzzles"
+    static let destinationCheckDuplicate = "check-duplicate"
     static let statsURL = URL(string: "puzzlebuddy://stats?widget=collection&action=stats")!
+    static let checkDuplicateURL = URL(string: "puzzlebuddy://check-duplicate?widget=on_the_table&action=check_duplicate")!
 
     private static let kinds = ["on_the_table", "collection"]
-    private static let actions = ["in_progress", "next_todo", "empty", "stats"]
+    private static let actions = ["in_progress", "next_todo", "empty", "stats", "check_duplicate"]
 
     static func url(for puzzleID: UUID?) -> URL {
         guard let puzzleID else {
@@ -429,15 +431,11 @@ enum WidgetDeepLink {
 
     /// On the table tap. The query says which widget and why, and never includes the puzzle title.
     static func tableURL(for snapshot: CollectionWidgetSnapshot) -> URL {
-        let action: String
         if snapshot.featuredPuzzleID == nil {
-            action = "empty"
-        } else if snapshot.featuredIsBacklog {
-            action = "next_todo"
-        } else {
-            action = "in_progress"
+            return checkDuplicateURL
         }
-        return trackedURL(host: snapshot.featuredPuzzleID == nil ? "collection" : "puzzle", puzzleID: snapshot.featuredPuzzleID, kind: "on_the_table", action: action)
+        let action = snapshot.featuredIsBacklog ? "next_todo" : "in_progress"
+        return trackedURL(host: "puzzle", puzzleID: snapshot.featuredPuzzleID, kind: "on_the_table", action: action)
     }
 
     static func openContext(from url: URL) -> (kind: String, action: String)? {
@@ -454,6 +452,8 @@ enum WidgetDeepLink {
             return ("collection", "stats")
         case "collection":
             return ("on_the_table", "empty")
+        case destinationCheckDuplicate:
+            return ("on_the_table", "check_duplicate")
         case "puzzle":
             return puzzleID(from: url) == nil ? nil : ("on_the_table", "in_progress")
         default:
@@ -495,6 +495,9 @@ enum WidgetDeepLink {
             defaults.removeObject(forKey: pendingPuzzleIDKey)
         case "collection":
             defaults.set(destinationPuzzles, forKey: pendingDestinationKey)
+            defaults.removeObject(forKey: pendingPuzzleIDKey)
+        case destinationCheckDuplicate:
+            defaults.set(destinationCheckDuplicate, forKey: pendingDestinationKey)
             defaults.removeObject(forKey: pendingPuzzleIDKey)
         default:
             break

@@ -362,6 +362,11 @@ struct DetailView: View {
                     detailRow(label: "Brand", value: source)
                 }
 
+                if let storageLocation = puzzle.storageLocation?.trimmingCharacters(in: .whitespacesAndNewlines),
+                   !storageLocation.isEmpty {
+                    detailRow(label: "Stored", value: storageLocation)
+                }
+
                 if let purchaseLocation = puzzle.purchaseLocation?.trimmingCharacters(in: .whitespacesAndNewlines),
                    !purchaseLocation.isEmpty {
                     detailRow(label: "Bought at", value: purchaseLocation)

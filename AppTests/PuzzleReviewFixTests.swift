@@ -18,7 +18,9 @@ final class PuzzleReviewFixTests: XCTestCase {
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<PuzzleRecord>()), 1)
     }
 
-    func testUnversionedV1StoreOpensAsV2WithoutWipe() throws {
+    /// A 1.0.0 store has no schema version. The app copies every row into the current store.
+    /// This is the upgrade those installs take to 1.2.0.
+    func testUnversionedV1StoreOpensAsCurrentWithoutLosingAField() throws {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("puzzle-v1-migrate-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -28,18 +30,21 @@ final class PuzzleReviewFixTests: XCTestCase {
         UserDefaults.standard.removeObject(forKey: UserPreferences.storeWasResetNoticePendingKey)
 
         let puzzleID = UUID()
+        let sparseID = UUID()
         let photoID = UUID()
-        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8))
+        let firstCompletionID = UUID()
+        let secondCompletionID = UUID()
+        let completionDate = Date(timeIntervalSince1970: 1_700_000_000)
+        let startDate = Date(timeIntervalSince1970: 1_690_000_000)
+        let secondDate = Date(timeIntervalSince1970: 1_710_000_000)
+        let firstStarted = Date(timeIntervalSince1970: 1_695_000_000)
+        let photoCreated = Date(timeIntervalSince1970: 1_680_000_000)
         let jpeg = try XCTUnwrap(
-            renderer.image { context in
+            UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { context in
                 UIColor.systemTeal.setFill()
                 context.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
             }.jpegData(compressionQuality: 0.8)
         )
-        let firstCompletionID = UUID()
-        let secondCompletionID = UUID()
-        let firstDate = Date(timeIntervalSince1970: 1_700_000_000)
-        let secondDate = Date(timeIntervalSince1970: 1_710_000_000)
 
         try autoreleasepool {
             let v1 = try PuzzleModelContainer.makeUnversionedV1Persistent(url: storeURL)
@@ -49,8 +54,39 @@ final class PuzzleReviewFixTests: XCTestCase {
                     id: puzzleID,
                     name: "Legacy Bookshop",
                     pieces: 1000,
-                    rating: 4,
-                    timesCompleted: 2
+                    rating: 4.5,
+                    difficulty: "3",
+                    estimatedTimeHours: 2,
+                    estimatedTimeMinutes: 15,
+                    completionDate: completionDate,
+                    startDate: startDate,
+                    status: "Completed",
+                    hasMissingPieces: true,
+                    notes: "Missing corner piece",
+                    source: "Ravensburger",
+                    purchaseLocation: "Goodwill",
+                    releaseYear: 2019,
+                    puzzleType: "Landscape",
+                    material: "Cardboard",
+                    disposition: "Kept",
+                    progressPercent: 40,
+                    purchasePrice: 4.5,
+                    purchaseCurrencyCode: "USD",
+                    puzzleShape: "Rectangular",
+                    cutType: "Grid",
+                    dimensionsText: "27 × 20 in",
+                    timesCompleted: 2,
+                    isDemo: false,
+                    barcode: "4005556197523",
+                    tags: ["cozy", "winter"],
+                    imageData: jpeg
+                )
+            )
+            context.insert(
+                PuzzleSchemaV1.PuzzleRecord(
+                    id: sparseID,
+                    name: "Empty Shelf",
+                    completionDate: completionDate
                 )
             )
             context.insert(
@@ -58,7 +94,8 @@ final class PuzzleReviewFixTests: XCTestCase {
                     id: photoID,
                     puzzleID: puzzleID,
                     sortOrder: 0,
-                    imageData: jpeg
+                    imageData: jpeg,
+                    createdAt: photoCreated
                 )
             )
             context.insert(
@@ -66,7 +103,11 @@ final class PuzzleReviewFixTests: XCTestCase {
                     id: firstCompletionID,
                     puzzleID: puzzleID,
                     completionNumber: 1,
-                    completedAt: firstDate
+                    startedAt: firstStarted,
+                    completedAt: completionDate,
+                    timeSpentHours: 3,
+                    timeSpentMinutes: 20,
+                    rating: 4
                 )
             )
             context.insert(
@@ -80,28 +121,88 @@ final class PuzzleReviewFixTests: XCTestCase {
             try context.save()
         }
 
-        let v2 = PuzzleModelContainer.openPersistentStore(at: storeURL)
-        let context = v2.mainContext
+        let container = PuzzleModelContainer.openPersistentStore(at: storeURL)
+        XCTAssertFalse(UserPreferences.isRunningInEphemeralStore, "1.0.0 store opened in memory")
+        XCTAssertFalse(
+            UserDefaults.standard.bool(forKey: UserPreferences.storeWasResetNoticePendingKey),
+            "1.0.0 store was wiped"
+        )
+        let context = container.mainContext
         let puzzles = try context.fetch(FetchDescriptor<PuzzleRecord>())
-        XCTAssertEqual(puzzles.count, 1)
-        let puzzle = try XCTUnwrap(puzzles.first)
-        XCTAssertEqual(puzzle.id, puzzleID)
+        XCTAssertEqual(Set(puzzles.map(\.id)), Set([puzzleID, sparseID]))
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<FriendRecord>()), 0)
+
+        let puzzle = try XCTUnwrap(puzzles.first { $0.id == puzzleID })
         XCTAssertEqual(puzzle.name, "Legacy Bookshop")
+        XCTAssertEqual(puzzle.pieces, 1000)
+        XCTAssertEqual(puzzle.rating, 4.5)
+        XCTAssertEqual(puzzle.difficulty, "3")
+        XCTAssertEqual(puzzle.estimatedTimeHours, 2)
+        XCTAssertEqual(puzzle.estimatedTimeMinutes, 15)
+        XCTAssertEqual(puzzle.completionDate, completionDate)
+        XCTAssertEqual(puzzle.startDate, startDate)
+        XCTAssertEqual(puzzle.status, "Completed")
+        XCTAssertTrue(puzzle.hasMissingPieces)
+        XCTAssertEqual(puzzle.notes, "Missing corner piece")
+        XCTAssertEqual(puzzle.source, "Ravensburger")
+        XCTAssertEqual(puzzle.purchaseLocation, "Goodwill")
+        XCTAssertEqual(puzzle.releaseYear, 2019)
+        XCTAssertEqual(puzzle.puzzleType, "Landscape")
+        XCTAssertEqual(puzzle.material, "Cardboard")
+        XCTAssertEqual(puzzle.disposition, "Kept")
+        XCTAssertEqual(puzzle.progressPercent, 40)
+        XCTAssertEqual(puzzle.purchasePrice, 4.5)
+        XCTAssertEqual(puzzle.purchaseCurrencyCode, "USD")
+        XCTAssertEqual(puzzle.puzzleShape, "Rectangular")
+        XCTAssertEqual(puzzle.cutType, "Grid")
+        XCTAssertEqual(puzzle.dimensionsText, "27 × 20 in")
+        XCTAssertEqual(puzzle.timesCompleted, 2)
+        XCTAssertFalse(puzzle.isDemo)
+        XCTAssertEqual(puzzle.barcode, "4005556197523")
+        XCTAssertEqual(puzzle.tags, ["cozy", "winter"])
+        XCTAssertNotNil(UIImage(data: try XCTUnwrap(puzzle.imageData, "Cover photo was dropped")))
         XCTAssertFalse(puzzle.isOnLoan)
-        XCTAssertNil(puzzle.dueBackDate)
         XCTAssertNil(puzzle.loanedToFriendID)
+        XCTAssertNil(puzzle.loanedAt)
+        XCTAssertNil(puzzle.dueBackDate)
+        XCTAssertNil(puzzle.lastLoanNudgeAt)
+        XCTAssertEqual(puzzle.timerAccumulatedSeconds, 0)
+        XCTAssertNil(puzzle.timerRunningSince)
+        XCTAssertNil(puzzle.storageLocation)
+
+        let sparse = try XCTUnwrap(puzzles.first { $0.id == sparseID })
+        XCTAssertEqual(sparse.name, "Empty Shelf")
+        XCTAssertNil(sparse.pieces)
+        XCTAssertNil(sparse.notes)
+        XCTAssertNil(sparse.barcode)
+        XCTAssertEqual(sparse.tags, [])
+        XCTAssertFalse(sparse.hasMissingPieces)
+        XCTAssertNil(sparse.imageData)
+        XCTAssertNil(sparse.storageLocation)
+        XCTAssertEqual(sparse.timerAccumulatedSeconds, 0)
 
         let photos = try context.fetch(FetchDescriptor<PuzzlePhotoRecord>())
-        XCTAssertEqual(photos.map(\.id), [photoID])
-        let migratedPhoto = try XCTUnwrap(photos.first?.imageData)
-        XCTAssertNotNil(UIImage(data: migratedPhoto))
-        XCTAssertGreaterThan(migratedPhoto.count, 100)
+        XCTAssertEqual(photos.count, 1)
+        let photo = try XCTUnwrap(photos.first)
+        XCTAssertEqual(photo.id, photoID)
+        XCTAssertEqual(photo.puzzleID, puzzleID)
+        XCTAssertEqual(photo.sortOrder, 0)
+        XCTAssertEqual(photo.createdAt, photoCreated)
+        XCTAssertNotNil(UIImage(data: try XCTUnwrap(photo.imageData)))
 
         let completions = try context.fetch(FetchDescriptor<PuzzleCompletionRecord>())
             .sorted { $0.completionNumber < $1.completionNumber }
         XCTAssertEqual(completions.map(\.id), [firstCompletionID, secondCompletionID])
-        XCTAssertEqual(completions.map(\.completedAt), [firstDate, secondDate])
-        XCTAssertFalse(UserDefaults.standard.bool(forKey: UserPreferences.storeWasResetNoticePendingKey))
+        XCTAssertEqual(completions.map(\.puzzleID), [puzzleID, puzzleID])
+        XCTAssertEqual(completions[0].startedAt, firstStarted)
+        XCTAssertEqual(completions[0].completedAt, completionDate)
+        XCTAssertEqual(completions[0].timeSpentHours, 3)
+        XCTAssertEqual(completions[0].timeSpentMinutes, 20)
+        XCTAssertEqual(completions[0].rating, 4)
+        XCTAssertNil(completions[1].startedAt)
+        XCTAssertEqual(completions[1].completedAt, secondDate)
+        XCTAssertNil(completions[1].timeSpentHours)
+        XCTAssertNil(completions[1].rating)
     }
 
     func testLastCompletionDeleteToInProgressClearsHundredPercent() throws {

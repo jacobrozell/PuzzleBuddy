@@ -1,25 +1,25 @@
 # SwiftData schema & migrations
 
-**Last updated:** 2026-10-28 · **Agent entry:** [AGENTS.md](../AGENTS.md)
+**Last updated:** 2026-12-01 · **Agent entry:** [AGENTS.md](../AGENTS.md)
 
 Authoritative policy for on-device persistence versioning. Follow this **before** changing any `@Model` stored property.
 
 ---
 
-## Current state (shipped 1.0.0 / branch 1.1.0+)
+## Current state
 
 | Item | Value |
 |------|--------|
-| Live schema | `PuzzleSchemaV3` @ `Schema.Version(1, 2, 0)` (`release/1.1.0`) |
-| Frozen | `PuzzleSchemaV1` @ `1.0.0` and `PuzzleSchemaV2` @ `1.1.0` — **nested** model copies (do not edit) |
-| Migration plan | `PuzzleMigrationPlan` — lightweight V1→V2, lightweight V2→V3 |
+| Live schema | `PuzzleSchemaV4` @ `Schema.Version(1, 3, 0)` — optional `storageLocation` |
+| Frozen | `PuzzleSchemaV1` @ `1.0.0`, `PuzzleSchemaV2` @ `1.1.0`, `PuzzleSchemaV3` @ `1.2.0` stopwatch — **nested** model copies (do not edit) |
+| Migration plan | `PuzzleMigrationPlan` — lightweight V1→V2→V3→V4 |
 | Container | `PuzzleModelContainer` (versioned + plan on disk; unversioned 1.0.0 stores are copied to the current schema; wipe is last resort) |
-| Models (V3) | `FriendRecord`, `PuzzleRecord`, `PuzzlePhotoRecord`, `PuzzleCompletionRecord` |
-| Git contract | Tag `1.0.0` freezes V1; 1.1.0 freezes V2 (On loan). The 1.1.0 stopwatch build ships V3. Do not edit V3 after that upload. Timer sessions are the next schema version — [1.2.0-timer-redesign.md](implementation/1.2.0-timer-redesign.md). |
+| Models (V4) | `FriendRecord`, `PuzzleRecord`, `PuzzlePhotoRecord`, `PuzzleCompletionRecord` |
+| Disk tests | `testLiveStopwatchStoreOpensAsV4WithoutLosingAField` fills every stopwatch field. `testUnversionedV1StoreOpensAsCurrentWithoutLosingAField` fills every 1.0.0 field and opens through `openPersistentStore`, which copies that store into the current one. Both fail if the reset notice is set. |
 
-**1.1.0 completion history** did not change stored properties. **On loan / Friends** is the first real store shape change (V2). **In-app timer** (1.2.0) adds `timerAccumulatedSeconds: Int = 0` and `timerRunningSince: Date?` on `PuzzleRecord` (V3).
+`PuzzleMigrationPlanTests` pins the shipped entity hashes for nested V2 and nested V3. V4 changes only `PuzzleRecord`. The on-disk V2 test also opens through the current plan, so an on-loan store reaches V4 with an empty location and a zeroed timer.
 
-`PuzzleMigrationPlanTests` pins the 1.1.0 entity version hashes for nested V2 and opens an on-disk V2 store as V3.
+**1.1.0 completion history** did not change stored properties. **On loan / Friends** is V2. The stopwatch fields are V3. `storageLocation` is V4.
 
 ---
 
@@ -29,8 +29,9 @@ Authoritative policy for on-device persistence versioning. Follow this **before*
 |------|------|
 | [`App/Persistence/PuzzleSchemaV1.swift`](../App/Persistence/PuzzleSchemaV1.swift) | Nested frozen models for App Store 1.0.0 fingerprint |
 | [`App/Persistence/PuzzleSchemaV2.swift`](../App/Persistence/PuzzleSchemaV2.swift) | Nested frozen models for the 1.1.0 fingerprint |
-| [`App/Persistence/PuzzleSchemaV3.swift`](../App/Persistence/PuzzleSchemaV3.swift) | Live top-level `@Model` types (timer fields) |
-| [`App/Persistence/PuzzleMigrationPlan.swift`](../App/Persistence/PuzzleMigrationPlan.swift) | `schemas` + lightweight V1→V2→V3 |
+| [`App/Persistence/PuzzleSchemaV3.swift`](../App/Persistence/PuzzleSchemaV3.swift) | Nested frozen stopwatch models |
+| [`App/Persistence/PuzzleSchemaV4.swift`](../App/Persistence/PuzzleSchemaV4.swift) | Live top-level `@Model` types (`storageLocation`) |
+| [`App/Persistence/PuzzleMigrationPlan.swift`](../App/Persistence/PuzzleMigrationPlan.swift) | `schemas` + lightweight V1→V2→V3→V4 |
 | [`App/Helpers/PuzzleModelContainer.swift`](../App/Helpers/PuzzleModelContainer.swift) | Opens store; wipe-on-unreadable is last resort |
 | [`AppTests/PuzzleMigrationPlanTests.swift`](../AppTests/PuzzleMigrationPlanTests.swift) | Schema / plan lock tests |
 | [`docs/implementation/on-loan-friends.md`](implementation/on-loan-friends.md) | On loan feature note |

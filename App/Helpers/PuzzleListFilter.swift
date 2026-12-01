@@ -279,6 +279,10 @@ enum PuzzleListQuery {
                purchaseLocation.localizedCaseInsensitiveContains(trimmed) {
                 return true
             }
+            if let storageLocation = puzzle.storageLocation,
+               storageLocation.localizedCaseInsensitiveContains(trimmed) {
+                return true
+            }
             if let year = puzzle.releaseYear, String(year).contains(trimmed.filter(\.isNumber)) {
                 return true
             }

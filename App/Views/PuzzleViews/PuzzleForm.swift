@@ -149,6 +149,14 @@ struct PuzzleFormInternal: View {
             }
 
             Section {
+                LabeledContent("Stored") {
+                    TextField("Shelf, bin, or room", text: storageLocationBinding)
+                        .multilineTextAlignment(.trailing)
+                }
+                .optionalAccessibilityIdentifier(A11yID.puzzleFormStorageLocationField)
+                .accessibilityLabel("Stored")
+                .accessibilityHint("Optional. Where the box is, such as a shelf or bin.")
+
                 LabeledContent("Bought at") {
                     TextField("Amazon, Goodwill, puzzle swap", text: purchaseLocationBinding)
                         .multilineTextAlignment(.trailing)
@@ -562,6 +570,16 @@ struct PuzzleFormInternal: View {
         Binding(
             get: { formVm.puzzle.startDate ?? formVm.puzzle.completionDate },
             set: { formVm.puzzle.startDate = $0 }
+        )
+    }
+
+    private var storageLocationBinding: Binding<String> {
+        Binding(
+            get: { formVm.puzzle.storageLocation ?? "" },
+            set: { newValue in
+                let trimmed = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
+                formVm.puzzle.storageLocation = trimmed.isEmpty ? nil : String(trimmed.prefix(200))
+            }
         )
     }
 

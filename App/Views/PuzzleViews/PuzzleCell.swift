@@ -93,6 +93,10 @@ struct PuzzleCell: View {
         if puzzle.hasMissingPieces {
             parts.append("Missing pieces")
         }
+        if let storageLocation = puzzle.storageLocation?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !storageLocation.isEmpty {
+            parts.append("Stored \(storageLocation)")
+        }
         if puzzle.isOnLoan {
             parts.append(PuzzleLoanSemantics.listBadgeAccessibilityLabel(for: puzzle))
         }
@@ -260,6 +264,16 @@ private struct PuzzleCellView: View {
                     .foregroundStyle(Brand.accentWarmText)
                     .labelStyle(.titleAndIcon)
                     .accessibilityIdentifier(A11yID.puzzleCellMissingPieces)
+            }
+
+            if let storageLocation = puzzle.storageLocation?.trimmingCharacters(in: .whitespacesAndNewlines),
+               !storageLocation.isEmpty {
+                Label(storageLocation, systemImage: "archivebox")
+                    .font(.caption)
+                    .foregroundStyle(Brand.textSecondary)
+                    .labelStyle(.titleAndIcon)
+                    .lineLimit(1)
+                    .accessibilityIdentifier(A11yID.puzzleCellStorageLocation)
             }
 
             if puzzle.isOnLoan {

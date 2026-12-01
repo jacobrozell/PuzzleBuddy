@@ -21,6 +21,7 @@ final class PuzzleRecord {
     var status: String
     var hasMissingPieces: Bool = false
     var notes: String?
+    var storageLocation: String?
     var source: String?
     var purchaseLocation: String?
     var releaseYear: Int?
@@ -59,6 +60,7 @@ final class PuzzleRecord {
         status: String = Puzzle.Status.todo.rawValue,
         hasMissingPieces: Bool = false,
         notes: String? = nil,
+        storageLocation: String? = nil,
         source: String? = nil,
         purchaseLocation: String? = nil,
         releaseYear: Int? = nil,
@@ -96,6 +98,7 @@ final class PuzzleRecord {
         self.status = status
         self.hasMissingPieces = hasMissingPieces
         self.notes = notes
+        self.storageLocation = storageLocation
         self.source = source
         self.purchaseLocation = purchaseLocation
         self.releaseYear = releaseYear
@@ -137,6 +140,7 @@ final class PuzzleRecord {
             status: puzzle.status.rawValue,
             hasMissingPieces: puzzle.hasMissingPieces,
             notes: puzzle.notes,
+            storageLocation: puzzle.storageLocation,
             source: puzzle.source,
             purchaseLocation: puzzle.purchaseLocation,
             releaseYear: puzzle.releaseYear,
@@ -176,6 +180,7 @@ final class PuzzleRecord {
         status = puzzle.status.rawValue
         hasMissingPieces = puzzle.hasMissingPieces
         notes = puzzle.notes
+        storageLocation = puzzle.storageLocation
         source = puzzle.source
         purchaseLocation = puzzle.purchaseLocation
         releaseYear = puzzle.releaseYear
@@ -214,6 +219,7 @@ final class PuzzleRecord {
             startDate: startDate,
             hasMissingPieces: hasMissingPieces,
             notes: notes,
+            storageLocation: storageLocation,
             source: source,
             purchaseLocation: purchaseLocation,
             releaseYear: releaseYear,

@@ -118,6 +118,7 @@ private struct PuzzleBackupImportRecord: Decodable {
     let completionDate: Date?
     let startDate: Date?
     let notes: String?
+    let storageLocation: String?
     let source: String?
     let purchaseLocation: String?
     let purchasePrice: Double?
@@ -177,6 +178,7 @@ private enum PuzzleBackupNormalizer {
             startDate: record.startDate,
             hasMissingPieces: record.hasMissingPieces ?? false,
             notes: optionalString(record.notes, maxLength: 2_000),
+            storageLocation: optionalString(record.storageLocation, maxLength: 200),
             source: optionalString(record.source, maxLength: 200),
             purchaseLocation: optionalString(record.purchaseLocation, maxLength: 200),
             releaseYear: validReleaseYear(record.releaseYear),
