@@ -14,7 +14,6 @@ struct SettingsView: View {
     @State private var showClearCollectionAlert = false
     @State private var showLoadDemoAlert = false
     @State private var showRemoveDemoAlert = false
-    @State private var showTipJar = false
 
     private var appearance: Binding<AppearancePreference> {
         Binding(
@@ -55,9 +54,6 @@ struct SettingsView: View {
             }
         } message: {
             Text("This permanently removes every puzzle, photo, completion, and borrower name on this device. This cannot be undone.")
-        }
-        .sheet(isPresented: $showTipJar) {
-            TipJarSheet()
         }
     }
 
@@ -140,14 +136,6 @@ struct SettingsView: View {
 
     private var supportSection: some View {
         Section {
-            Button {
-                showTipJar = true
-            } label: {
-                Label(TipJarCopy.rowTitle, systemImage: "cup.and.saucer")
-            }
-            .accessibilityIdentifier(A11yID.settingsSupportDeveloperButton)
-            .accessibilityHint("Optional tip processed by Apple. Does not unlock features.")
-
             Button {
                 StoreReviewPrompt.recordSettingsLinkOpened()
                 openURL(AppLinks.appStoreWriteReview)

@@ -31,7 +31,6 @@ struct PuzzleBuddyApp: App {
                 .brandWindowBackground()
                 .task {
                     SnapshotOrientationLock.applyIfNeeded()
-                    TipJarStore.shared.start()
                 }
                 .onOpenURL { url in
                     WidgetDeepLink.remember(url)
