@@ -233,18 +233,41 @@ struct PuzzleList: View {
         }
     }
 
-    /// One split view at every width so a size-class change keeps the same container.
     /// iPad and Duo inner (regular width and height) show list and detail together.
-    /// A wide but short phone, such as Pro Max landscape, is given a compact width
-    /// so the split view stays a stack.
+    /// Every other size pushes the detail. Pro Max landscape is regular width, and a split view
+    /// there expands and collapses during the rotation, which pushed the detail twice and broke Back.
+    /// The open puzzle and edit draft live on `browse`, so a fold keeps them across the swap.
+    @ViewBuilder
     private var puzzlesNavigationLayout: some View {
-        NavigationSplitView {
-            puzzleListColumn
-        } detail: {
-            puzzleDetailColumn
+        if usesSplitNavigation {
+            NavigationSplitView {
+                puzzleListColumn
+            } detail: {
+                puzzleDetailColumn
+            }
+            .navigationSplitViewStyle(.balanced)
+        } else {
+            NavigationStack(path: pushedPuzzle) {
+                puzzleListColumn
+                    .navigationDestination(for: UUID.self) { id in
+                        puzzleDetailContent(for: id)
+                            .id(id)
+                    }
+            }
+            .environment(\.horizontalSizeClass, .compact)
         }
-        .navigationSplitViewStyle(.balanced)
-        .environment(\.horizontalSizeClass, usesSplitNavigation ? horizontalSizeClass : .compact)
+    }
+
+    private var pushedPuzzle: Binding<[UUID]> {
+        Binding(
+            get: { browse.selectedPuzzleID.map { [$0] } ?? [] },
+            set: { path in
+                browse.selectedPuzzleID = path.last
+                if path.isEmpty {
+                    browse.editFormVm = nil
+                }
+            }
+        )
     }
 
     private var puzzleListColumn: some View {

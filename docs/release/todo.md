@@ -9,7 +9,8 @@ Strategy: [`../roadmap.md`](../roadmap.md) · Shipped scope: [`../features.md`](
 - [x] **Build 10** (`03ea56a`) archived and selected on the 1.2.0 version (2026-12-31)
 - [x] **What’s New / description / Notes for Review** — in Connect, copy in [`1.2.0-connect-paste.md`](1.2.0-connect-paste.md)
 - [x] **Screenshots** — iPhone 6.5", iPad 13", and Duo replaced (2026-12-31)
-- [ ] Smoke build 10 on a device: widgets, puzzle page, finish and undo
+- [x] Device smoke on iPhone 17 Pro Max (2026-12-31): widgets, puzzle page, finish and undo, camera. Found that Back stopped working after rotating an open puzzle; fixed
+- [ ] **Build 11** with the rotation fix: archive and select it. Do not submit build 10
 - [x] Support page updated on `main` for 1.2 (2026-12-31)
 - [ ] Submit for App Review
 

@@ -140,6 +140,44 @@ final class PuzzleAccessibilityUITests: XCTestCase {
         runWCAGAudit(on: app, auditTypes: WCAGAccessibilityAuditProfile.nameRoleValue)
     }
 
+    /// A Pro Max turns regular width in landscape. The open puzzle has to stay put and Back has to work.
+    func testPuzzleDetailSurvivesRotation() throws {
+        let app = launchForBypassOnboarding()
+        puzzleRow(named: "Paris in a Day", in: app).tap()
+        let edit = app.buttons["Edit puzzle"]
+        XCTAssertTrue(edit.waitForExistence(timeout: 5))
+
+        app.rotateToLandscape()
+        for index in 0..<4 {
+            attachScreenshot(named: "landscape-\(index)")
+        }
+        RunLoop.current.run(until: Date().addingTimeInterval(1.5))
+        attachScreenshot(named: "landscape-settled")
+        XCTAssertTrue(edit.isHittable, "The puzzle should still be open in landscape")
+
+        app.buttons["Back"].firstMatch.tap()
+        attachScreenshot(named: "landscape-after-back")
+        XCTAssertTrue(edit.waitForNonExistence(timeout: 3), "Back should close the puzzle in landscape")
+        let row = firstSeededPuzzleRow(in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: 3) && row.isHittable, "Back should return to the list")
+
+        row.tap()
+        XCTAssertTrue(edit.waitForExistence(timeout: 5), "A puzzle should open from the landscape list")
+        resetToPortrait()
+        RunLoop.current.run(until: Date().addingTimeInterval(1.5))
+        attachScreenshot(named: "portrait-settled")
+        XCTAssertTrue(edit.isHittable, "The puzzle should still be open back in portrait")
+        app.buttons["Back"].firstMatch.tap()
+        XCTAssertTrue(edit.waitForNonExistence(timeout: 3), "Back should close the puzzle in portrait")
+    }
+
+    private func attachScreenshot(named name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     private func addPuzzleFloatingButton(in app: XCUIApplication) -> XCUIElement {
         let byID = app.buttons[UITestA11yID.addPuzzleFloatingButton]
         if byID.exists { return byID }

@@ -110,7 +110,7 @@
 ## 7. NavigationSplitView on iPad and iPhone Duo (1.1)
 
 **Deliverables:**
-- [x] One `NavigationSplitView` for every width. Regular width (iPad, Duo inner display, resizable window) shows list and detail together. Compact width collapses to a stack so fold does not rebuild navigation.
+- [x] Regular width and height (iPad, Duo inner display, resizable window) uses `NavigationSplitView`. Every phone size, including Pro Max landscape, uses a `NavigationStack`. The open puzzle and edit draft live on `PuzzleBrowseState`, so a fold keeps them.
 - [x] Row selection is `selectedPuzzleID` on the list. Programmatic navigation (shopping mode, marketing snapshots) sets that selection.
 - [x] iOS 18 sidebar-adaptable tabs stay on `PuzzleTabbar`.
 

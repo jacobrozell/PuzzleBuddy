@@ -8,7 +8,7 @@
 
 **Automated verification (2026-10-27):** `AdaptiveLayoutTests` 8/8 · `testPuzzleDetailEditSurvivesRotation` + `testAddPuzzleFormLandscapeLayout` on iPhone 17 · **Debug build + launch on iPhone Duo simulator** (Xcode 27.1). Closed pose (0°): outer list, status filter, FAB, tab bar (`snapshot_ui` on Duo UDID).
 
-**Fold presentation (2026-10-27):** One `NavigationSplitView` for every width, inside a `.sidebarAdaptable` tab. Selection, the edit draft, and long-form sheets live on `PuzzleBrowseState` above that tab, so a size-class rebuild keeps the open puzzle. Device Hub Open → Edit or Add → Closed is still a manual check.
+**Fold presentation (2026-10-27):** `NavigationSplitView` only at regular width and height, a `NavigationStack` everywhere else (changed 2026-12-31, because one split view broke Back when a Pro Max rotated). Selection, the edit draft, and long-form sheets live on `PuzzleBrowseState` above that tab, so a size-class rebuild keeps the open puzzle. Device Hub Closed → Edit → Open → Closed checked 2026-12-31: the edit stays open and Back works.
 
 ---
 
