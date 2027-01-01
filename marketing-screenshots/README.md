@@ -90,14 +90,14 @@ Fix existing PNGs without re-capturing:
 
 ## Screens captured
 
-1. **Puzzle list** — demo collection
-2. **Duplicate check** — barcode match sheet
-3. **Collection stats** — summary dashboard
-4. **Add puzzle** — new entry form
-5. **Puzzle detail** — completed puzzle (Paris in a Day)
-6. **Settings** — local-first preferences
-7. **Onboarding welcome** — first-launch tour
-8. **Onboarding barcode** — shop-with-confidence page
+1. **Puzzle list**: demo collection
+2. **Puzzle detail**: Paris in a Day
+3. **In progress**: Venice Romance
+4. **Duplicate check**: barcode match sheet
+5. **Collection stats**: summary dashboard
+6. **Add puzzle** on iPhone and iPad, **Floral Arch** (finished twice) on Duo
+
+For Duo, open or fold the simulator in Device Hub first and pass `SKIP_POSE=1 DISPLAYS=inner` (or `outer`) if the script cannot change the pose itself.
 
 ## Options
 

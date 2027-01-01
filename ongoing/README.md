@@ -6,8 +6,8 @@
 
 | Plan | Doc | Status | Notes |
 |------|-----|--------|-------|
-| **Detail page redesign + fixes** | [`docs/features.md`](../docs/features.md) | In progress | Uncommitted on `release/1.2.0`. Not in build 8 or run 9. |
-| **1.2.0 widget + tip jar** | [`docs/implementation/1.2.0-extensions-and-tips.md`](../docs/implementation/1.2.0-extensions-and-tips.md) | In progress | `release/1.2.0`. Home screen widget and Settings consumable tips. |
+| **Detail page redesign + fixes** | [`docs/features.md`](../docs/features.md) | In 1.2.0 | Build 10. |
+| **1.2.0 release** | [`docs/implementation/1.2.0-extensions-and-tips.md`](../docs/implementation/1.2.0-extensions-and-tips.md) | Draft in Connect | Build 10 selected, not submitted. Tips removed. [Checklist](../docs/release/todo.md) |
 | **1.2.0 review lanes** | [`1.2.0-review-fixes.md`](1.2.0-review-fixes.md) | In progress | Bugbot, Tests, Security on the working tree. |
 | **1.1.1 file split** | [`docs/implementation/1.1.1-file-split.md`](../docs/implementation/1.1.1-file-split.md) | Planned | Extract list filters/actions and store completions. No product change. Not the 1.2.0 slice. |
 | **Timer session redesign** | [`docs/implementation/1.2.0-timer-redesign.md`](../docs/implementation/1.2.0-timer-redesign.md) | Planned | New schema; do not edit V3. Not the first 1.2.0 slice. |

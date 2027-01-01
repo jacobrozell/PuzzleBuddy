@@ -34,7 +34,7 @@ LAUNCH_DELAY="${LAUNCH_DELAY:-6}"
 ORIENTATION_SETTLE_SEC="${ORIENTATION_SETTLE_SEC:-1.5}"
 APP_STORE_RESIZE="${APP_STORE_RESIZE:-1}"
 
-COMMON_ARGS=(-ui_test_reset -disable_firebase_analytics -ui_testing_seed_puzzles)
+COMMON_ARGS=(-ui_test_reset -disable_firebase_analytics -ui_testing_seed_puzzles -snapshot_appearance "$APPEARANCE")
 
 slugify() {
   echo "$1" | tr ' ' '-' | tr -d '()' | tr '[:upper:]' '[:lower:]'
@@ -73,7 +73,8 @@ export SIM_UDID
 echo "→ Booting $SIM_NAME ($SIM_UDID)…"
 xcrun simctl boot "$SIM_UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$SIM_UDID" -b
-open -a Simulator --args -CurrentDeviceUDID "$SIM_UDID"
+# Same clean status bar in every shot.
+xcrun simctl status_bar "$SIM_UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
 xcrun simctl ui "$SIM_UDID" appearance "$APPEARANCE"
 xcrun simctl ui "$SIM_UDID" content_size large
 
@@ -166,26 +167,20 @@ DEVICE_SLUG="$(slugify "$SIM_NAME")"
 capture "01-puzzle-list" \
   "${COMMON_ARGS[@]}" -snapshot_tab puzzles
 
-capture "02-duplicate-check" \
-  "${COMMON_ARGS[@]}" -snapshot_tab puzzles -snapshot_duplicate_check "The Bizarre Bookshop"
-
-capture "03-collection-stats" \
-  "${COMMON_ARGS[@]}" -snapshot_tab stats
-
-capture "04-add-puzzle" \
-  "${COMMON_ARGS[@]}" -snapshot_tab puzzles -snapshot_add_puzzle
-
-capture "05-puzzle-detail" \
+capture "02-puzzle-detail" \
   "${COMMON_ARGS[@]}" -snapshot_tab puzzles -snapshot_puzzle_detail "Paris in a Day"
 
-capture "06-settings" \
-  "${COMMON_ARGS[@]}" -snapshot_tab settings
+capture "03-in-progress" \
+  "${COMMON_ARGS[@]}" -snapshot_tab puzzles -snapshot_puzzle_detail "Venice Romance"
 
-capture "07-onboarding-welcome" \
-  -ui_test_reset -disable_firebase_analytics -snapshot_onboarding
+capture "04-duplicate-check" \
+  "${COMMON_ARGS[@]}" -snapshot_tab puzzles -snapshot_duplicate_check "The Bizarre Bookshop"
 
-capture "08-onboarding-barcode" \
-  -ui_test_reset -disable_firebase_analytics -snapshot_onboarding -snapshot_onboarding_page 1
+capture "05-collection-stats" \
+  "${COMMON_ARGS[@]}" -snapshot_tab stats
+
+capture "06-add-puzzle" \
+  "${COMMON_ARGS[@]}" -snapshot_tab puzzles -snapshot_add_puzzle
 
 echo ""
 first_png="$(find "$MARKETING_BASE/$DEVICE_KIND/$APPEARANCE" -name '*.png' | sort | head -1)"

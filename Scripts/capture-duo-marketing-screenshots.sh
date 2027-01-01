@@ -9,6 +9,8 @@
 #   ./Scripts/capture-duo-marketing-screenshots.sh
 #   APPEARANCE=dark DISPLAYS=outer ./Scripts/capture-duo-marketing-screenshots.sh
 #
+#   SKIP_POSE=1 DISPLAYS=inner ./Scripts/capture-duo-marketing-screenshots.sh   # pose set by hand
+#
 # Requires Device Hub with the iPhone Duo simulator visible (pose buttons at the bottom).
 
 set -euo pipefail
@@ -64,6 +66,8 @@ open -a DeviceHub 2>/dev/null || open -a "Device Hub" 2>/dev/null || true
 xcrun simctl ui "$SIM_UDID" appearance "$APPEARANCE"
 xcrun simctl ui "$SIM_UDID" content_size large
 
+xcrun simctl status_bar "$SIM_UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+
 echo "→ Building app…"
 xcodebuild \
   -project "$PROJECT" \
@@ -95,6 +99,10 @@ xcrun simctl spawn "$SIM_UDID" defaults write com.jacobrozell.Puzzle-Buddy \
 
 set_pose() {
   local pose="$1"
+  if [[ "${SKIP_POSE:-0}" == 1 ]]; then
+    echo "→ Using the current Device Hub pose (needs: $pose)"
+    return
+  fi
   echo "→ Device Hub pose: $pose"
   swift "$SCRIPT_DIR/devicehub-pose.swift" "$pose"
   sleep "$POSE_SETTLE_SEC"
@@ -165,16 +173,16 @@ capture_set() {
   local display="$1"
   capture_one "$display" "01-puzzle-list" \
     "${COMMON_ARGS[@]}" -snapshot_tab puzzles
-  capture_one "$display" "02-duplicate-check" \
-    "${COMMON_ARGS[@]}" -snapshot_tab puzzles -snapshot_duplicate_check "The Bizarre Bookshop"
-  capture_one "$display" "03-collection-stats" \
-    "${COMMON_ARGS[@]}" -snapshot_tab stats
-  capture_one "$display" "04-completion-history" \
-    "${COMMON_ARGS[@]}" -snapshot_tab puzzles -snapshot_puzzle_detail "Floral Arch"
-  capture_one "$display" "05-on-loan-detail" \
+  capture_one "$display" "02-puzzle-detail" \
     "${COMMON_ARGS[@]}" -snapshot_tab puzzles -snapshot_puzzle_detail "Paris in a Day"
-  capture_one "$display" "06-settings" \
-    "${COMMON_ARGS[@]}" -snapshot_tab settings
+  capture_one "$display" "03-in-progress" \
+    "${COMMON_ARGS[@]}" -snapshot_tab puzzles -snapshot_puzzle_detail "Venice Romance"
+  capture_one "$display" "04-duplicate-check" \
+    "${COMMON_ARGS[@]}" -snapshot_tab puzzles -snapshot_duplicate_check "The Bizarre Bookshop"
+  capture_one "$display" "05-collection-stats" \
+    "${COMMON_ARGS[@]}" -snapshot_tab stats
+  capture_one "$display" "06-completion-history" \
+    "${COMMON_ARGS[@]}" -snapshot_tab puzzles -snapshot_puzzle_detail "Floral Arch"
 }
 
 for display in $DISPLAYS; do

@@ -2,8 +2,8 @@
 
 **What exists in the build today.** For behavior detail see [features.md](features.md). For future work see [FutureIdeas/backlog.md](../FutureIdeas/backlog.md). For competitor gaps see [competitive-gap-analysis.md](competitive-gap-analysis.md).
 
-**Last updated:** 2026-11-06  
-**Live:** 1.1.0. **Branch:** 1.2.0 on `release/1.2.0` (widget + tip jar are in the build; not submitted).
+**Last updated:** 2026-12-31  
+**Live:** 1.1.0. **Branch:** 1.2.0 on `release/1.2.0` (build 10 selected in Connect; not submitted). The Settings tip row is removed.
 
 ---
 
@@ -12,7 +12,7 @@
 | Area | Feature | Code paths |
 |------|---------|------------|
 | Launch | Splash → onboarding → main tabs | `SplashView`, `RootView`, `OnboardingView` |
-| Launch | **What's New (1.1)** one-time sheet for 1.0 upgraders | `WhatsNewPrompt`, `WhatsNewView` |
+| Launch | **What's New (1.2)** one-time sheet for people who update | `WhatsNewPrompt`, `WhatsNewView` |
 | Catalog | Add / edit / delete puzzle | `PuzzleForm`, `PuzzleStore`, `PuzzleRecord` |
 | Catalog | Status: Wishlist, To-Do, In-Progress, Completed, **Abandoned** | `Puzzle.Status`, list filters |
 | Catalog | **On loan** + local Friends model (Friends list UI flagged off) | `FriendRecord`, loan fields, list filter |
@@ -31,7 +31,7 @@
 | Stats | **Completion milestones** banner | `CollectionMilestones` |
 | Stats | Per-puzzle pace metrics | `PuzzleDetailMetrics` |
 | Stats | Share collage | `PuzzleShareMenu` |
-| Settings | Appearance, demo data, legal links, **Write a Review**, **Support the Developer** (consumable tips) | `SettingsView`, `TipJarSheet`, `TipJarStore` |
+| Settings | Appearance, demo data, legal links, **Write a Review** | `SettingsView` |
 | Home screen | **On the table** (progress, next to-do) and **Collection** (mix, year chart, pace, stat lines) | `CollectionWidget`, `CollectionGlanceWidget`, `WidgetCharts`, `CollectionWidgetPublisher` |
 | Settings | One-time StoreKit review prompt after scan or edit | `StoreReviewPrompt` |
 | Observability | Allowlisted Analytics + Crashlytics | `AppLog`, [telemetry.md](telemetry.md) |
