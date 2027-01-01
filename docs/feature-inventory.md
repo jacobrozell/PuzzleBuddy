@@ -2,7 +2,7 @@
 
 **What exists in the build today.** For behavior detail see [features.md](features.md). For future work see [FutureIdeas/backlog.md](../FutureIdeas/backlog.md). For competitor gaps see [competitive-gap-analysis.md](competitive-gap-analysis.md).
 
-**Last updated:** 2026-12-31  
+**Last updated:** 2027-01-01  
 **Live:** 1.1.0. **Branch:** 1.2.0 on `release/1.2.0` (build 11 submitted 2026-12-31, waiting for review). The Settings tip row is removed.
 
 ---
@@ -21,11 +21,15 @@
 | Catalog | **Redo + completion history** | `PuzzleCompletionRecord`, `PuzzleStore.startRedo` |
 | Catalog | **Manual start date** on In-Progress / Completed | `PuzzleForm`, `PuzzleDateSemantics` |
 | Catalog | **Undo completion** banner (5 min / same session) | `CompletionUndoSemantics`, `PuzzleStore.undoLastCompletion` |
+| Catalog | **Puzzle page**: photo, key numbers, fact cards | `PuzzleDetail`, `PuzzleDetailContent`, `PuzzleDetailFacts` |
+| Catalog | **Stored** (shelf, bin, or room) | `PuzzleForm`, `PuzzleSchemaV4` |
 | Catalog | Search, status tabs, sort, filters (incl. **type / material / disposition**, **Overdue**) | `PuzzleList`, `PuzzleListFilter` |
 | Catalog | Half-star ratings on form + list | `RatingsView`, `PuzzleCell` |
 | Shopping | Barcode scan, shopping duplicate-check | `BarcodeScannerSheet`, `ShoppingModeView` |
+| Shopping | **Type a barcode** in Check duplicate (6 to 14 digits) | `ShoppingModeView` |
 | Shopping | Local barcode metadata from saved puzzles | `BarcodeMetadataCache` |
 | Organize | **Pick my next puzzle** (list + **Stats tab**) | `PickNextPuzzleView`, `PuzzleRandomPicker` |
+| Tracking | **In-app timer**, including Start from To-Do | `PuzzleTimerCard`, `PuzzleTimerSemantics` |
 | Tracking | **Progress over days** (`startDate`) | `PuzzleDateSemantics`, detail stats |
 | Stats | Collection stats + **wishlist / abandoned / avg days / favorite type / top stores** | `CollectionStatsView`, `CollectionStats` |
 | Stats | **Completion milestones** banner | `CollectionMilestones` |

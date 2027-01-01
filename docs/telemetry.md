@@ -129,7 +129,7 @@ Defined in `PuzzleAnalyticsEventMapping.allowlistedEvents`:
 | `demo_data_removed` | same | `PuzzleStore.removeDemoPuzzles` | Demo collection removed |
 | `session_snapshot` | same | `AnalyticsSessionContext` after first list load | Once per cold start; collection + days-since-open. The snapshot reads the stored last open itself, so a list load that wins the race with `beginSession` still reports the real gap |
 | `milestone_reached` | same | `AnalyticsMilestones` / stats banner | Once per `milestone_id` |
-| `widget_opened` | same | `WidgetDeepLink.logOpen` | Home screen widget tap. `widget_kind` + `widget_action`. No puzzle id or title. Android allowlists it and does not fire it |
+| `widget_opened` | same | `WidgetDeepLink.logOpen` | Home screen widget tap. `widget_kind` + `widget_action`. No puzzle id or title. Android fires it too, with the same values |
 
 Events **not** in this set are logged to os.log only (never sent to Firebase Analytics).
 
@@ -198,7 +198,7 @@ These appear in Console / Crashlytics breadcrumbs but **not** as Analytics event
 | `puzzle_record_fetch_failed` | warning | `PuzzleStore.fetchRecord` |
 | `store_review_requested` | info | `StoreReviewPrompt` after scan/edit (`entry_point`) |
 | `store_review_link_opened` | info | `SettingsView` write-review (`entry_point` `settings_link`) |
-| `tip_jar_purchase_completed` | info | `TipJarStore` after a verified StoreKit tip | iOS 1.2.0 only. Stays off Analytics while Android 1.0.0 matches iOS tag `1.1.0`. |
+| `tip_jar_purchase_completed` | info | `TipJarStore` after a verified StoreKit tip | Not reachable in 1.2.0. The Settings tip row was removed. |
 
 Promote to Analytics allowlist only with product approval.
 

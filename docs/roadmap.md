@@ -4,9 +4,9 @@ This document consolidates planned work across releases, accessibility phases, a
 
 For **current shipped behavior**, see [features.md](features.md) and [feature-inventory.md](feature-inventory.md). For agents: [AGENTS.md](../AGENTS.md).
 
-**Last updated:** 2026-11-06
+**Last updated:** 2027-01-01
 
-**Versioning:** **1.0.0** shipped 2026-10-28. **1.1.0** shipped 2026-11-02. **1.2.0** is on `release/1.2.0`: home screen widget and a Settings tip jar ([1.2.0-extensions-and-tips.md](implementation/1.2.0-extensions-and-tips.md)). File split and timer sessions stay planned. Account sync is **not** scheduled — see [Future: auth + cloud sync](#future-auth--cloud-sync).
+**Versioning:** **1.0.0** shipped 2026-10-28. **1.1.0** shipped 2026-11-02. **1.2.0** was submitted 2026-12-31 and is waiting for review: home screen widgets and a new puzzle page. Tips were removed ([1.2.0-extensions-and-tips.md](implementation/1.2.0-extensions-and-tips.md)). File split and timer sessions stay planned. Account sync is **not** scheduled — see [Future: auth + cloud sync](#future-auth--cloud-sync).
 
 ### Contents
 
@@ -32,7 +32,7 @@ Puzzle Buddy uses **staged releases** controlled by `ProductService` feature fla
 |---------|-------|----------------|------------|
 | **1.0.0** (shipped) | Local-first catalog | — | SwiftData on device |
 | **1.1.0** (shipped) | Completion history, On loan, Duo, in-app stopwatch | `isFriendsListEnabled` (off) | SwiftData on device |
-| **1.2.0** (in progress) | Home screen widget, optional consumable tips | — | SwiftData on device; widget reads an App Group snapshot |
+| **1.2.0** (in review) | Home screen widgets, puzzle page redesign | — | SwiftData on device; widget reads an App Group snapshot |
 | **1.3.0** | Year in review, swipe between puzzles on detail | — | No schema for the swipe. Check iPhone, iPad, and Android first. |
 | **Later** | Timer sessions, optional accounts; re-ship import/export UI | TBD | SwiftData; cloud TBD |
 
@@ -478,7 +478,7 @@ No push notification telemetry — FCM removed from app.
 | **Widgets / Live Activities** | Puzzle timer or backlog widget — [spec](../specs/planned/home-screen-widget.md) |
 | **Share extension** | Add puzzle from Safari or Photos share sheet |
 | **macOS / visionOS** | Not planned; iOS 18+ iPhone and iPad only |
-| **Android** | Out of scope |
+| **Android** | Separate repo, `PuzzleBuddy-Android`. Matches 1.2.0. Not on Play yet |
 
 ---
 

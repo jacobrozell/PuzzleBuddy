@@ -2,9 +2,9 @@
 
 Track your jigsaw puzzle collection — piece counts, ratings, difficulty, photos, and completion dates. Built with SwiftUI and SwiftData, with Firebase Analytics and Crashlytics.
 
-**Status:** **1.1.0** live on the App Store (build 5, released 2026-11-02) · v1.1.0 (1) · **Branch:** `release/1.1.0` · Local-first.
+**Status:** **1.1.0** live on the App Store (build 5, released 2026-11-02) · **1.2.0** (build 11) waiting for review · **Branch:** `release/1.2.0` · Local-first.
 
-Puzzle Buddy is a native iOS app for puzzle enthusiasts who want a simple catalog of puzzles they've completed or plan to finish. Version **1.1.0** is still local-only on device — no account. The app follows the same production patterns as [Dart Buddy](https://github.com/jacobrozell/Dart-Buddy): privacy-safe analytics, design tokens, accessibility identifiers, XcodeGen, and GitHub Actions CI.
+Puzzle Buddy is a native iOS app for puzzle enthusiasts who want a simple catalog of puzzles they've completed or plan to finish. It is local-only on device — no account. The app follows the same production patterns as [Dart Buddy](https://github.com/jacobrozell/Dart-Buddy): privacy-safe analytics, design tokens, accessibility identifiers, XcodeGen, and GitHub Actions CI.
 
 **Agents:** start with [AGENTS.md](AGENTS.md).
 
@@ -41,6 +41,14 @@ Puzzle Buddy is a native iOS app for puzzle enthusiasts who want a simple catalo
 - **Abandoned** status alongside Wishlist, To-Do, In-Progress, and Completed
 - **In-app timer** — start and pause on In Progress; can fill logged time when you complete
 
+### 1.2 (in review)
+
+- **Home screen widgets** — On the table and Collection
+- **New puzzle page** — photo, key numbers, and fact cards
+- **Stored** — note the shelf, bin, or room
+- **Check duplicate** — type a barcode instead of scanning
+- **Timer from To-Do** — starting it moves the puzzle to In Progress
+
 Session redesign is later — [`docs/implementation/1.2.0-timer-redesign.md`](docs/implementation/1.2.0-timer-redesign.md). Connect paste (historical): [`docs/release/1.1.0-connect-paste.md`](docs/release/1.1.0-connect-paste.md).
 
 ### Shopping & barcode
@@ -63,7 +71,7 @@ Session redesign is later — [`docs/implementation/1.2.0-timer-redesign.md`](do
 
 ### Roadmap
 
-**1.1.0** is live. Next: 1.1.1 file split, then timer session redesign. Backlog: [`FutureIdeas/backlog.md`](FutureIdeas/backlog.md), [`docs/competitive-gap-analysis.md`](docs/competitive-gap-analysis.md), [`ongoing/README.md`](ongoing/README.md).
+**1.1.0** is live and **1.2.0** is in review. Next: 1.1.1 file split, then timer session redesign. Backlog: [`FutureIdeas/backlog.md`](FutureIdeas/backlog.md), [`docs/competitive-gap-analysis.md`](docs/competitive-gap-analysis.md), [`ongoing/README.md`](ongoing/README.md).
 
 ## Requirements
 

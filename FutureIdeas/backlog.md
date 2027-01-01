@@ -2,12 +2,12 @@
 
 Prioritized backlog. Shipped behavior: [`docs/feature-inventory.md`](../docs/feature-inventory.md).
 
-**Active:** [`docs/implementation/1.1.0-completion-history.md`](../docs/implementation/1.1.0-completion-history.md) on `release/1.1.0`  
-**Next (engineering):** [`docs/implementation/1.1.1-file-split.md`](../docs/implementation/1.1.1-file-split.md) — split `PuzzleList` / `PuzzleStore` after 1.1.0 ships
+**Active:** 1.2.0, waiting for review since 2026-12-31 — [`docs/release/todo.md`](../docs/release/todo.md)  
+**Next (engineering):** [`docs/implementation/1.1.1-file-split.md`](../docs/implementation/1.1.1-file-split.md) — split `PuzzleList` / `PuzzleStore`
 
 **Competitor gaps:** [`docs/competitive-gap-analysis.md`](../docs/competitive-gap-analysis.md)
 
-**Last updated:** 2026-12-31
+**Last updated:** 2027-01-01
 
 ---
 
@@ -33,7 +33,7 @@ Settings UI **removed in 1.1.0** (GA4: zero `puzzle_import_completed` / `setting
 
 ---
 
-## 1.1.0 — in progress
+## 1.1.0 — shipped 2026-11-02
 
 | Idea | Spec | Notes |
 |------|------|-------|
@@ -55,7 +55,7 @@ Settings UI **removed in 1.1.0** (GA4: zero `puzzle_import_completed` / `setting
 
 | Idea | Spec | Notes |
 |------|------|-------|
-| **In-app timer (stopwatch)** | [`in-app-timer.md`](../specs/planned/in-app-timer.md) | Ships in **1.1.0** on `release/1.1.0` (schema V3). Do not redesign it in that binary. |
+| **In-app timer (stopwatch)** | [`in-app-timer.md`](../specs/planned/in-app-timer.md) | Shipped in **1.1.0** (schema V3). |
 | **Timer sessions redesign** | [`1.2.0-timer-redesign.md`](../docs/implementation/1.2.0-timer-redesign.md) | After 1.1 ships. New schema (not an edit to V3). Sessions, Focus, 4-hour forgot-to-pause, list-row clock. No pause-progress prompt, no mini-bar. |
 | **Timer Live Activity** | [`1.2.0-timer-redesign.md`](../docs/implementation/1.2.0-timer-redesign.md) | After the session redesign. Phase 6. No widget target until then. |
 | **Re-ship import/export UI** | [`collection-import-export.md`](../specs/planned/collection-import-export.md) | Helpers already in tree |
