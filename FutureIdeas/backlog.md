@@ -7,7 +7,14 @@ Prioritized backlog. Shipped behavior: [`docs/feature-inventory.md`](../docs/fea
 
 **Competitor gaps:** [`docs/competitive-gap-analysis.md`](../docs/competitive-gap-analysis.md)
 
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-31
+
+---
+
+## Next: real photos for the sample puzzles
+
+- [ ] **Replace the sample data images with real puzzle photos.** The 13 samples share five stock photos, so most don’t match their names (Venice Romance is a mountain, Floral Arch is a drummer). Use photos we own or have the rights to, ideally one box or finished-puzzle photo per sample. Names and photos are set in `App/Helpers/DemoDataCatalog.swift`.
+- [ ] Then recapture the App Store screenshots and replace them in Connect. Add a Home Screen widget shot.
 
 ---
 

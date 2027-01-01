@@ -10,7 +10,7 @@ Strategy: [`../roadmap.md`](../roadmap.md) · Shipped scope: [`../features.md`](
 - [x] **What’s New / description / Notes for Review** — in Connect, copy in [`1.2.0-connect-paste.md`](1.2.0-connect-paste.md)
 - [x] **Screenshots** — iPhone 6.5", iPad 13", and Duo replaced (2026-12-31)
 - [ ] Smoke build 10 on a device: widgets, puzzle page, finish and undo
-- [ ] Update the support page on `main`; it still describes 1.1
+- [x] Support page updated on `main` for 1.2 (2026-12-31)
 - [ ] Submit for App Review
 
 ## 1.1.0 App Store — shipped
