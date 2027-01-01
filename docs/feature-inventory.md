@@ -3,7 +3,7 @@
 **What exists in the build today.** For behavior detail see [features.md](features.md). For future work see [FutureIdeas/backlog.md](../FutureIdeas/backlog.md). For competitor gaps see [competitive-gap-analysis.md](competitive-gap-analysis.md).
 
 **Last updated:** 2026-12-31  
-**Live:** 1.1.0. **Branch:** 1.2.0 on `release/1.2.0` (build 10 selected in Connect; not submitted). The Settings tip row is removed.
+**Live:** 1.1.0. **Branch:** 1.2.0 on `release/1.2.0` (build 11 submitted 2026-12-31, waiting for review). The Settings tip row is removed.
 
 ---
 
