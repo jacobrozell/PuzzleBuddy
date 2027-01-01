@@ -45,7 +45,7 @@ final class PuzzleListFilterTests: XCTestCase {
     func testEmptyStateMessages() {
         XCTAssertTrue(PuzzleListStatusFilter.todo.emptyStateMessage(hasSearchQuery: false).contains("shelf"))
         XCTAssertTrue(PuzzleListStatusFilter.completed.emptyStateMessage(hasSearchQuery: false).contains("completed"))
-        XCTAssertTrue(PuzzleListStatusFilter.all.emptyStateMessage(hasSearchQuery: false).contains("Add puzzle"))
+        XCTAssertTrue(PuzzleListStatusFilter.all.emptyStateMessage(hasSearchQuery: false).contains("Scan a barcode"))
         XCTAssertTrue(PuzzleListStatusFilter.all.emptyStateMessage(hasSearchQuery: true).contains("search"))
     }
 

@@ -326,6 +326,8 @@ enum A11yID {
     static let puzzleList = "puzzle_list"
     static let puzzleListStatusFilter = "puzzle_list_status_filter"
     static let puzzleListEmptyState = "puzzle_list_empty_state"
+    static let puzzleListEmptyScanButton = "puzzle_list_empty_scan_button"
+    static let puzzleListEmptyAddButton = "puzzle_list_empty_add_button"
     static let puzzleListSearchField = "puzzle_list_search_field"
     static let puzzleListSortMenu = "puzzle_list_sort_menu"
     static let puzzleListResultCount = "puzzle_list_result_count"

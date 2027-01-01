@@ -1087,14 +1087,10 @@ struct PuzzleList: View {
         BrandEmptyState(
             systemImage: "puzzlepiece.extension.fill",
             title: showsAddPuzzleAction ? "No puzzles yet" : nil,
-            message: showsAddPuzzleAction ? "Tap Add puzzle to start your collection." : emptyStateMessage
+            message: showsAddPuzzleAction ? emptyCollectionMessage : emptyStateMessage
         ) {
             if showsAddPuzzleAction {
-                Button("Add puzzle") {
-                    browse.showAddForm = true
-                }
-                .buttonStyle(BrandPrimaryButtonStyle())
-                .accessibilityHint("Opens the form to add a new puzzle")
+                emptyCollectionActions
             }
         }
         .padding(.vertical, DS.Spacing.s6)
@@ -1102,6 +1098,47 @@ struct PuzzleList: View {
         .listRowSeparator(.hidden)
         .accessibilityIdentifier(A11yID.puzzleListEmptyState)
         .accessibilityElement(children: showsAddPuzzleAction ? .contain : .combine)
+    }
+
+    private var emptyCollectionMessage: String {
+        if canScanFromEmptyState {
+            return "Scan a barcode on the box, or add a puzzle by hand."
+        }
+        return "Add a puzzle to start your collection."
+    }
+
+    private var canScanFromEmptyState: Bool {
+        ProductService.isBarcodeScanEnabled || AppInfo.isUITesting
+    }
+
+    @ViewBuilder
+    private var emptyCollectionActions: some View {
+        VStack(spacing: DS.Spacing.s2) {
+            if canScanFromEmptyState {
+                Button("Scan barcode") {
+                    browse.showScanner = true
+                }
+                .buttonStyle(BrandPrimaryButtonStyle())
+                .accessibilityHint("Opens the camera to scan a puzzle barcode")
+                .accessibilityIdentifier(A11yID.puzzleListEmptyScanButton)
+            }
+
+            if canScanFromEmptyState {
+                Button("Add puzzle") {
+                    browse.showAddForm = true
+                }
+                .buttonStyle(BrandSecondaryButtonStyle())
+                .accessibilityHint("Opens the form to add a new puzzle")
+                .accessibilityIdentifier(A11yID.puzzleListEmptyAddButton)
+            } else {
+                Button("Add puzzle") {
+                    browse.showAddForm = true
+                }
+                .buttonStyle(BrandPrimaryButtonStyle())
+                .accessibilityHint("Opens the form to add a new puzzle")
+                .accessibilityIdentifier(A11yID.puzzleListEmptyAddButton)
+            }
+        }
     }
 
     private var showsAddPuzzleAction: Bool {

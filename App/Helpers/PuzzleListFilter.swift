@@ -65,7 +65,7 @@ enum PuzzleListStatusFilter: String, CaseIterable, Identifiable {
         case .abandoned:
             return "No abandoned puzzles. Mark one Abandoned if you will not finish it."
         case .all:
-            return "No puzzles yet. Tap Add puzzle to start your collection."
+            return "No puzzles yet. Scan a barcode or add a puzzle to start your collection."
         }
     }
 
