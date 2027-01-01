@@ -5,6 +5,8 @@
 **Last updated:** 2027-01-01  
 **Live:** 1.1.0. **Branch:** 1.2.0 on `release/1.2.0` (build 11 submitted 2026-12-31, waiting for review). The Settings tip row is removed.
 
+**Android:** Play **1.0.0 (3)** on [`PuzzleBuddy-Android`](../../PuzzleBuddy-Android/) `main` matches this inventory (iOS 1.2.0 behavior). Parity tracker: [`PARITY.md`](../../PuzzleBuddy-Android/PARITY.md). First Play upload has **no** in-app What's New; the store listing is the full feature list. Shared version numbers from **1.3.0**.
+
 ---
 
 ## In build
@@ -12,7 +14,7 @@
 | Area | Feature | Code paths |
 |------|---------|------------|
 | Launch | Splash → onboarding → main tabs | `SplashView`, `RootView`, `OnboardingView` |
-| Launch | **What's New (1.2)** one-time sheet for people who update | `WhatsNewPrompt`, `WhatsNewView` |
+| Launch | **What's New (1.2)** one-time sheet for people who update (iOS only; Android Play 1.0.0 skips the sheet) | `WhatsNewPrompt`, `WhatsNewView` |
 | Catalog | Add / edit / delete puzzle | `PuzzleForm`, `PuzzleStore`, `PuzzleRecord` |
 | Catalog | Status: Wishlist, To-Do, In-Progress, Completed, **Abandoned** | `Puzzle.Status`, list filters |
 | Catalog | **On loan** + local Friends model (Friends list UI flagged off) | `FriendRecord`, loan fields, list filter |
@@ -83,5 +85,7 @@ See [FutureIdeas/backlog.md](../FutureIdeas/backlog.md) and `specs/planned/`.
 
 | Release | Last verified | Tests |
 |---------|---------------|-------|
+| Android Play 1.0.0 (= iOS 1.2) | 2027-01-01 | 309 Android unit tests; Galaxy + emulator pass — [`PuzzleBuddy-Android/STATUS.md`](../../PuzzleBuddy-Android/STATUS.md) |
+| 1.2.0 branch (iOS) | 2026-12-31 | Device smoke build 11; review lanes on Android parity 2027-01-01 |
 | 1.1.0 branch | 2026-09-21 | AppTests green for on-loan / migration suites |
 | 1.0.0 pre-ship | 2026-06-29 | 163+ unit tests green |

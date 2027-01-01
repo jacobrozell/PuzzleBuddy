@@ -10,7 +10,7 @@ Authoritative reference for logging, Firebase Analytics, and Firebase Crashlytic
 
 **Pattern:** Matches [Dart Buddy](https://github.com/jacobrozell/Dart-Buddy) — single `AppLog` / `AppLogger` API, allowlisted remote events, Release-only collection by default.
 
-**Last updated:** 2026-12-01
+**Last updated:** 2027-01-01
 
 ---
 

@@ -14,6 +14,8 @@ Strategy: [`../roadmap.md`](../roadmap.md) · Shipped scope: [`../features.md`](
 - [x] Submitted for App Review 2026-12-31. Releases automatically after approval
 - [ ] After approval: tag `1.2.0` and merge `release/1.2.0` to `main` (keep the newer support and privacy pages from `main`)
 
+**Android (not this checklist):** Play **1.0.0** close-out is in [`PuzzleBuddy-Android/docs/release-runbook.md`](../../../PuzzleBuddy-Android/docs/release-runbook.md). Same 1.2 feature set; version numbers align from 1.3.0.
+
 ## 1.1.0 App Store — shipped
 
 - [x] **Released** — 1.1.0 build 5 approved and live on the App Store (2026-11-02)

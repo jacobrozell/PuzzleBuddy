@@ -231,4 +231,5 @@ Setup instructions: [docs/README.md](docs/README.md).
 
 ## Related apps
 
-Built with the same production patterns as [Dart Buddy](https://github.com/jacobrozell/Dart-Buddy) — CI, analytics wrapper, design tokens, accessibility identifiers, and GitHub Pages.
+- **Android:** native port in [`PuzzleBuddy-Android`](../PuzzleBuddy-Android/) — Play **1.0.0** ships iOS **1.2.0** features; see [`PARITY.md`](../PuzzleBuddy-Android/PARITY.md).
+- **Dart Buddy** — same production patterns: CI, analytics wrapper, design tokens, accessibility identifiers, and GitHub Pages — [Dart Buddy](https://github.com/jacobrozell/Dart-Buddy).
