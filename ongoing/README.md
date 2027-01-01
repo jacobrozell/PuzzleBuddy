@@ -1,11 +1,12 @@
 # Ongoing work
 
-**Last updated:** 2026-11-06
+**Last updated:** 2026-12-31
 
 ## Active
 
 | Plan | Doc | Status | Notes |
 |------|-----|--------|-------|
+| **Detail page redesign + fixes** | [`docs/features.md`](../docs/features.md) | In progress | Uncommitted on `release/1.2.0`. Not in build 8 or run 9. |
 | **1.2.0 widget + tip jar** | [`docs/implementation/1.2.0-extensions-and-tips.md`](../docs/implementation/1.2.0-extensions-and-tips.md) | In progress | `release/1.2.0`. Home screen widget and Settings consumable tips. |
 | **1.2.0 review lanes** | [`1.2.0-review-fixes.md`](1.2.0-review-fixes.md) | In progress | Bugbot, Tests, Security on the working tree. |
 | **1.1.1 file split** | [`docs/implementation/1.1.1-file-split.md`](../docs/implementation/1.1.1-file-split.md) | Planned | Extract list filters/actions and store completions. No product change. Not the 1.2.0 slice. |

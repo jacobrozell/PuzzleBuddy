@@ -39,12 +39,7 @@ struct PuzzleCompletionHistorySection: View {
             }
         } label: {
             HStack {
-                Text("Completion history")
-                    .font(.headline)
-                    .foregroundStyle(Brand.textPrimary)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.85)
-                    .fixedSize(horizontal: false, vertical: true)
+                DetailCardHeader(title: "Completion history", systemImage: "clock.arrow.circlepath")
                 if puzzle.timesCompleted > 0 {
                     Text("\(puzzle.timesCompleted)")
                         .font(.caption.weight(.semibold))
@@ -56,7 +51,6 @@ struct PuzzleCompletionHistorySection: View {
                         .accessibilityLabel("\(puzzle.timesCompleted) completions")
                 }
             }
-            .accessibilityAddTraits(.isHeader)
         }
         .groupBoxStyle(BrandGroupBoxStyle())
         .accessibilityIdentifier(A11yID.puzzleDetailCompletionHistory)
@@ -124,8 +118,8 @@ struct PuzzleCompletionHistorySection: View {
             Button {
                 editingCompletion = completion
             } label: {
-                HStack(alignment: .top, spacing: DS.Spacing.s3) {
-                    VStack(alignment: .leading, spacing: DS.Spacing.s2) {
+                HStack(spacing: DS.Spacing.s3) {
+                    VStack(alignment: .leading, spacing: 4) {
                         Text("Completion \(completion.completionNumber)")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(Brand.textPrimary)

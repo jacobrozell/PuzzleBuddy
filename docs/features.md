@@ -104,19 +104,21 @@ Rows use `brandCardSurface()` styling and adapt between horizontal and stacked l
 
 Read-only detail view with inline edit mode toggled from the navigation bar.
 
-**Read mode** (`DetailView`):
+**Read mode** (`PuzzleDetailContent`; rows come from `PuzzleDetailFacts`, and empty fields are left out):
 
-| Section | Content |
+| Card | Content |
 |---------|---------|
-| Summary panel | Photo (or placeholder), name, star rating (if set), difficulty (if set) |
-| Progress panel | Percent ring, slider, **Puzzle again**, **Mark returned** |
-| Completion history | Newest-first logs; tap or swipe to **Edit** / **Remove** |
+| Summary | Swipeable photos (or placeholder), name, brand and year, status, missing pieces and loan badges, stars, difficulty, tiles for pieces, time, and days |
+| Progress | Ring, percent, status, date, slider (hidden once completed), **Puzzle again** |
+| Timer | To-Do and In progress only |
+| On loan | Who, when, due back (overdue in the warning color), **Mark returned** |
+| Completion history | Newest-first logs; tap to edit, trash to remove |
+| Details | Notes, Your build, In your collection, The puzzle (barcode row copies), Tags |
 | Undo banner | Same-session (5 min) **Undo** after marking Complete by accident |
-| Stats panel | Status, completion date, time spent, piece count, puzzle pace, pace per 1,000 pieces (when data allows); overdue due-back label |
 
 **Edit mode** reuses `PuzzleFormInternal` inline. Tapping **Save** calls `PuzzleStore.update(puzzle:)` and returns to read mode.
 
-**Adaptive layout**: On iPad or wide iPhone landscape, summary and stats panels appear side by side; otherwise they stack vertically.
+**Adaptive layout**: Two columns when the page is at least 660pt wide (iPhone landscape, full-width iPad) and text is below the accessibility sizes; otherwise one.
 
 ### Stats and insights
 

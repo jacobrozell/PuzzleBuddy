@@ -10,6 +10,9 @@ struct CompletionUndoSnapshot: Equatable {
     let completionID: UUID
     let previousStatus: Puzzle.Status
     let previousProgressPercent: Int
+    let previousCompletionDate: Date?
+    /// Finishing filled in the time spent from the timer, so undo clears it.
+    let timeWasFilledFromTimer: Bool
     let recordedAt: Date
 
     func isActive(
@@ -28,6 +31,8 @@ enum CompletionUndoSemantics {
         completionID: UUID,
         previousStatus: Puzzle.Status,
         previousProgressPercent: Int,
+        previousCompletionDate: Date? = nil,
+        timeWasFilledFromTimer: Bool = false,
         recordedAt: Date = Date()
     ) -> CompletionUndoSnapshot {
         CompletionUndoSnapshot(
@@ -35,6 +40,8 @@ enum CompletionUndoSemantics {
             completionID: completionID,
             previousStatus: previousStatus,
             previousProgressPercent: PuzzleProgressSemantics.clamped(previousProgressPercent),
+            previousCompletionDate: previousCompletionDate,
+            timeWasFilledFromTimer: timeWasFilledFromTimer,
             recordedAt: recordedAt
         )
     }

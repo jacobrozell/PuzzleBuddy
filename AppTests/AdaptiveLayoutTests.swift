@@ -7,31 +7,10 @@ import XCTest
 @testable import PuzzleBuddy
 
 final class AdaptiveLayoutTests: XCTestCase {
-    func testUsesWideDetailLayoutOnRegularWidth() {
-        XCTAssertTrue(
-            AdaptiveLayout.usesWideDetailLayout(
-                horizontalSizeClass: .regular,
-                verticalSizeClass: .regular
-            )
-        )
-    }
-
-    func testUsesWideDetailLayoutOnCompactHeight() {
-        XCTAssertTrue(
-            AdaptiveLayout.usesWideDetailLayout(
-                horizontalSizeClass: .compact,
-                verticalSizeClass: .compact
-            )
-        )
-    }
-
-    func testUsesStackedDetailLayoutOnCompactWidthPortrait() {
-        XCTAssertFalse(
-            AdaptiveLayout.usesWideDetailLayout(
-                horizontalSizeClass: .compact,
-                verticalSizeClass: .regular
-            )
-        )
+    func testWideDetailLayoutNeedsRoomForTwoColumns() {
+        XCTAssertTrue(AdaptiveLayout.usesWideDetailLayout(containerWidth: 750, dynamicType: .large))
+        XCTAssertFalse(AdaptiveLayout.usesWideDetailLayout(containerWidth: 402, dynamicType: .large))
+        XCTAssertFalse(AdaptiveLayout.usesWideDetailLayout(containerWidth: 750, dynamicType: .accessibility1))
     }
 
     func testContentMaxWidthUsesWiderCapInCompactHeight() {

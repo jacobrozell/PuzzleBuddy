@@ -107,7 +107,7 @@ New section **Condition**:
 - When `hasMissingPieces`: `exclamationmark.triangle.fill` + "Missing pieces" in footnote row
 - Notes not shown on list (detail only)
 
-### Detail (`DetailView`)
+### Detail (`PuzzleDetailContent`)
 
 - Row: "Missing pieces" → Yes / No
 - Row: "Notes" when non-empty

@@ -572,9 +572,7 @@ final class PuzzleAccessibilityUITests: XCTestCase {
         )
 
         let historyScroller = app.descendants(matching: .any)[UITestA11yID.puzzleDetailCompletionHistory]
-        if historyScroller.exists {
-            historyScroller.swipeUp()
-        }
+        app.swipeUp()
         let completionRow = app.buttons.matching(
             NSPredicate(format: "label BEGINSWITH 'Completion ' AND NOT label CONTAINS[c] 'history'")
         ).firstMatch
@@ -614,6 +612,8 @@ final class PuzzleAccessibilityUITests: XCTestCase {
 
         let slider = app.sliders[UITestA11yID.puzzleDetailProgressSlider]
         XCTAssertTrue(slider.waitForExistence(timeout: 5), "Progress slider should be on detail")
+        // The slider opens behind the tab bar.
+        app.swipeUp()
         slider.adjust(toNormalizedSliderPosition: 1.0)
 
         let banner = app.descendants(matching: .any)[UITestA11yID.puzzleDetailUndoCompletionBanner]

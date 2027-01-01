@@ -164,7 +164,7 @@ final class PuzzleRecord {
             lastLoanNudgeAt: puzzle.lastLoanNudgeAt,
             timerAccumulatedSeconds: puzzle.timerAccumulatedSeconds,
             timerRunningSince: puzzle.timerRunningSince,
-            imageData: puzzle.image?.jpegData(compressionQuality: 0.30)
+            imageData: puzzle.encodedCoverData
         )
     }
 
@@ -204,7 +204,7 @@ final class PuzzleRecord {
         lastLoanNudgeAt = puzzle.lastLoanNudgeAt
         timerAccumulatedSeconds = puzzle.timerAccumulatedSeconds
         timerRunningSince = puzzle.timerRunningSince
-        imageData = puzzle.image?.jpegData(compressionQuality: 0.30)
+        imageData = puzzle.encodedCoverData
     }
 
     func toPuzzle() -> Puzzle {

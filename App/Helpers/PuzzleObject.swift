@@ -138,6 +138,11 @@ class Puzzle: ObservableObject {
         PuzzlePhotoSemantics.coverImage(from: photos) ?? image
     }
 
+    var encodedCoverData: Data? {
+        PuzzlePhotoSemantics.photosInOrder(photos).first?.encodedData
+            ?? image?.jpegData(compressionQuality: 0.30)
+    }
+
     private func syncCoverPhotoFromLegacyImage() {
         guard let image else { return }
         if photos.isEmpty {
@@ -244,17 +249,20 @@ class Puzzle: ObservableObject {
         } else {
             purchaseCurrencyCode = nil
         }
-        if let dimensionsText {
-            self.dimensionsText = String(dimensionsText.prefix(80))
-        }
+        source = Self.trimmedOrNil(source)
+        storageLocation = Self.trimmedOrNil(storageLocation)
+        purchaseLocation = Self.trimmedOrNil(purchaseLocation)
+        dimensionsText = Self.trimmedOrNil(dimensionsText.map { String($0.prefix(80)) })
         loanedToDisplayName = FriendSemantics.normalizedDisplayName(loanedToDisplayName)
+    }
+
+    private static func trimmedOrNil(_ text: String?) -> String? {
+        guard let trimmed = text?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else { return nil }
+        return trimmed
     }
 
     /// Deep copy for edit mode so in-form changes do not mutate the live detail binding.
     func copy() -> Puzzle {
-        let copiedPhotos = photos.map {
-            PuzzlePhoto(id: $0.id, sortOrder: $0.sortOrder, image: $0.image, createdAt: $0.createdAt)
-        }
         let copiedCompletions = completions.map {
             PuzzleCompletion(
                 id: $0.id,
@@ -295,7 +303,7 @@ class Puzzle: ObservableObject {
             cutType: cutType,
             dimensionsText: dimensionsText,
             timesCompleted: timesCompleted,
-            photos: copiedPhotos,
+            photos: photos,
             completions: copiedCompletions,
             isDemo: isDemo,
             barcode: barcode,
@@ -360,6 +368,28 @@ extension Puzzle.Status {
 }
 
 extension Puzzle {
+    /// Progress slider: sets the percent, the status it implies, and the dates that status change implies.
+    /// `completionDate` holds the added or target date until a finish, so finishing stamps it.
+    func applyProgress(_ percent: Int, now: Date = Date()) {
+        progressPercent = PuzzleProgressSemantics.clamped(percent)
+        let previousStatus = status
+        let newStatus = PuzzleProgressSemantics.status(for: percent)
+        guard newStatus != previousStatus else { return }
+
+        status = newStatus
+        switch newStatus {
+        case .inProgress where startDate == nil:
+            startDate = now
+        case .completed:
+            if startDate == nil, previousStatus == .inProgress {
+                startDate = completionDate
+            }
+            completionDate = now
+        default:
+            break
+        }
+    }
+
     /// Side effects when status changes (progress percent, start date).
     func noteStatusChanged(from previousStatus: Status, to newStatus: Status) {
         progressPercent = PuzzleProgressSemantics.progress(for: newStatus, current: progressPercent)

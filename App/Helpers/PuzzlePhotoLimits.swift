@@ -13,19 +13,32 @@ enum PuzzlePhotoLimits {
 struct PuzzlePhoto: Identifiable, Equatable {
     var id: UUID
     var sortOrder: Int
-    var image: UIImage?
+    var image: UIImage? {
+        didSet {
+            if image !== oldValue { storedData = nil }
+        }
+    }
     var createdAt: Date
+    /// Bytes already on disk for `image`. Saving reuses them so an edit does not compress the photo again.
+    private(set) var storedData: Data?
+
+    /// What to write to disk: the existing bytes, or a first-time encode for a new photo.
+    var encodedData: Data? {
+        storedData ?? image?.jpegData(compressionQuality: 0.30)
+    }
 
     init(
         id: UUID = UUID(),
         sortOrder: Int,
         image: UIImage? = nil,
-        createdAt: Date = Date()
+        createdAt: Date = Date(),
+        storedData: Data? = nil
     ) {
         self.id = id
         self.sortOrder = sortOrder
         self.image = image
         self.createdAt = createdAt
+        self.storedData = storedData
     }
 
     static func == (lhs: PuzzlePhoto, rhs: PuzzlePhoto) -> Bool {

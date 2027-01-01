@@ -34,7 +34,7 @@ final class PuzzlePhotoRecord {
             id: photo.id,
             puzzleID: puzzleID,
             sortOrder: photo.sortOrder,
-            imageData: photo.image?.jpegData(compressionQuality: 0.30),
+            imageData: photo.encodedData,
             createdAt: photo.createdAt
         )
     }
@@ -48,7 +48,8 @@ final class PuzzlePhotoRecord {
             id: id,
             sortOrder: sortOrder,
             image: image,
-            createdAt: createdAt
+            createdAt: createdAt,
+            storedData: image == nil ? nil : imageData
         )
     }
 }

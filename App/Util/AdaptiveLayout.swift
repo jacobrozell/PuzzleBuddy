@@ -17,15 +17,10 @@ enum AdaptiveLayout {
         dynamicType.isAccessibilitySize
     }
 
-    /// Side-by-side summary + stats at regular width or compact height (landscape).
-    static func usesWideDetailLayout(
-        horizontalSizeClass: UserInterfaceSizeClass?,
-        verticalSizeClass: UserInterfaceSizeClass? = nil
-    ) -> Bool {
-        if horizontalSizeClass == .regular {
-            return true
-        }
-        return verticalSizeClass == .compact
+    /// Side-by-side summary + stats when each column gets at least a small phone's width.
+    /// Uses the measured width because an iPad split view can be regular width and still narrow.
+    static func usesWideDetailLayout(containerWidth: CGFloat, dynamicType: DynamicTypeSize) -> Bool {
+        containerWidth >= 660 && !dynamicType.isAccessibilitySize
     }
 
     /// Short-height chrome (landscape phones, resizable windows): compact vertical size class only.

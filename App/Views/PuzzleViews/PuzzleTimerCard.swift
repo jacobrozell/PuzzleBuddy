@@ -19,14 +19,17 @@ struct PuzzleTimerCard: View {
                 let elapsed = PuzzleTimerSemantics.elapsedSeconds(for: puzzle, now: context.date)
 
                 VStack(alignment: .leading, spacing: DS.Spacing.s3) {
-                    Text(PuzzleTimerSemantics.clockLabel(seconds: elapsed))
-                        .font(.system(.largeTitle, design: .monospaced).weight(.semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(Brand.textPrimary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .accessibilityLabel(PuzzleTimerSemantics.spokenLabel(seconds: elapsed))
-                        .accessibilityAddTraits(.updatesFrequently)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: DS.Spacing.s3) {
+                            clock(elapsed: elapsed, isRunning: isRunning)
+                            Spacer(minLength: 0)
+                            toggleButton(isRunning: isRunning, elapsed: elapsed)
+                        }
+                        VStack(alignment: .leading, spacing: DS.Spacing.s2) {
+                            clock(elapsed: elapsed, isRunning: isRunning)
+                            toggleButton(isRunning: isRunning, elapsed: elapsed)
+                        }
+                    }
 
                     if puzzle.status == .todo {
                         Text("Starting the timer moves this puzzle to In progress.")
@@ -35,24 +38,12 @@ struct PuzzleTimerCard: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: DS.Spacing.s3) {
-                            toggleButton(isRunning: isRunning, elapsed: elapsed)
-                            resetButton(elapsed: elapsed)
-                        }
-                        VStack(alignment: .leading, spacing: DS.Spacing.s2) {
-                            toggleButton(isRunning: isRunning, elapsed: elapsed)
-                            resetButton(elapsed: elapsed)
-                        }
-                    }
+                    resetButton(elapsed: elapsed)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         } label: {
-            Text("Timer")
-                .font(.headline)
-                .foregroundStyle(Brand.textPrimary)
-                .accessibilityAddTraits(.isHeader)
+            DetailCardHeader(title: "Timer", systemImage: "timer")
         }
         .groupBoxStyle(BrandGroupBoxStyle())
         .accessibilityIdentifier(A11yID.puzzleDetailTimerCard)
@@ -69,6 +60,16 @@ struct PuzzleTimerCard: View {
         } message: {
             Text("The timer goes back to 0:00:00. Time you already logged stays.")
         }
+    }
+
+    private func clock(elapsed: Int, isRunning: Bool) -> some View {
+        Text(PuzzleTimerSemantics.clockLabel(seconds: elapsed))
+            .font(.system(.largeTitle, design: .rounded).weight(.semibold))
+            .monospacedDigit()
+            .foregroundStyle(isRunning ? Brand.accentText : Brand.textPrimary)
+            .lineLimit(1)
+            .accessibilityLabel(PuzzleTimerSemantics.spokenLabel(seconds: elapsed))
+            .accessibilityAddTraits(.updatesFrequently)
     }
 
     private func toggleButton(isRunning: Bool, elapsed: Int) -> some View {

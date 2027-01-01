@@ -9,10 +9,11 @@ import SwiftUI
 
 struct PuzzleStatusPill: View {
     let status: Puzzle.Status
+    var font: Font = .caption2
 
     var body: some View {
         Text(PuzzleDateSemantics.statusPillLabel(for: status))
-            .font(.caption2.weight(.semibold))
+            .font(font.weight(.semibold))
             .foregroundStyle(foregroundColor)
             .padding(.horizontal, DS.Spacing.s2)
             .padding(.vertical, 4)

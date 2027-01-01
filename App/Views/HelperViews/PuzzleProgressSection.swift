@@ -6,76 +6,35 @@
 import SwiftUI
 
 struct PuzzleProgressSection: View {
-    @Binding var progressPercent: Int
-    @Binding var status: Puzzle.Status
-    var onCommit: (() -> Void)?
+    let progressPercent: Int
+    let status: Puzzle.Status
+    var caption: String?
+    var showsSlider = true
+    /// Called once when the slider settles on a new value.
+    let onCommit: (Int) -> Void
     var onPuzzleAgain: (() -> Void)?
-    var onMarkReturned: (() -> Void)?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var isDraggingSlider = false
+    /// Value under the thumb. Saved only on release, so cards do not appear and vanish mid-drag.
+    @State private var draftPercent: Int?
 
-    private var clampedProgress: Int {
-        PuzzleProgressSemantics.clamped(progressPercent)
+    private var shownProgress: Int {
+        PuzzleProgressSemantics.clamped(draftPercent ?? progressPercent)
+    }
+
+    private var shownStatus: Puzzle.Status {
+        guard let draftPercent, draftPercent != progressPercent else { return status }
+        return PuzzleProgressSemantics.status(for: draftPercent)
     }
 
     var body: some View {
         VStack(spacing: DS.Spacing.s4) {
-            ZStack {
-                PuzzleProgressRing(progress: clampedProgress)
-                    .frame(width: 148, height: 148)
-                    .accessibilityHidden(true)
-
-                VStack(spacing: DS.Spacing.s2) {
-                    Text("\(clampedProgress)%")
-                        .font(.title.weight(.bold))
-                        .foregroundStyle(Brand.textPrimary)
-                        .contentTransition(.numericText(value: Double(clampedProgress)))
-                        .animation(labelAnimation, value: clampedProgress)
-                    Text(statusLabel)
-                        .font(.caption)
-                        .foregroundStyle(Brand.textSecondary)
-                        .contentTransition(.opacity)
-                        .animation(labelAnimation, value: status)
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel("Progress, \(clampedProgress) percent, \(statusLabel)")
+            header
+            if showsSlider {
+                slider
             }
-            .frame(maxWidth: .infinity)
-
-            Slider(
-                value: Binding(
-                    get: { Double(clampedProgress) },
-                    set: { newValue in
-                        applyProgress(Int(newValue.rounded()), commit: false)
-                    }
-                ),
-                in: 0...100,
-                step: 5
-            ) {
-                Text("Progress")
-            } minimumValueLabel: {
-                Text("0%")
-            } maximumValueLabel: {
-                Text("100%")
-            } onEditingChanged: { editing in
-                isDraggingSlider = editing
-                if !editing {
-                    onCommit?()
-                }
-            }
-            // Do not put .animation on Slider ancestors — it fights the thumb and can block 0%/100%.
-            .tint(Brand.accent)
-            .optionalAccessibilityIdentifier(A11yID.puzzleDetailProgressSlider)
-            .accessibilityValue(PuzzleProgressSemantics.displayLabel(for: clampedProgress))
-
-            Text(PuzzleProgressSemantics.displayLabel(for: clampedProgress))
-                .font(.subheadline)
-                .foregroundStyle(Brand.textSecondary)
-                .frame(maxWidth: .infinity, alignment: .center)
-                .contentTransition(.numericText(value: Double(clampedProgress)))
-                .animation(labelAnimation, value: clampedProgress)
-
             if status == .completed, let onPuzzleAgain {
                 Button("Puzzle again") {
                     onPuzzleAgain()
@@ -84,17 +43,77 @@ struct PuzzleProgressSection: View {
                 .optionalAccessibilityIdentifier(A11yID.puzzleDetailRedoButton)
                 .accessibilityHint("Starts a new attempt and keeps your completion history")
             }
-
-            if let onMarkReturned {
-                Button("Mark returned") {
-                    onMarkReturned()
-                }
-                .buttonStyle(BrandSecondaryButtonStyle(expandHorizontally: true))
-                .optionalAccessibilityIdentifier(A11yID.puzzleDetailMarkReturnedButton)
-                .accessibilityHint("Clears on-loan status for this puzzle")
-            }
         }
-        .padding(.vertical, DS.Spacing.s2)
+    }
+
+    private var header: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: DS.Spacing.s3))
+            : AnyLayout(HStackLayout(spacing: DS.Spacing.s4))
+        return layout {
+            ZStack {
+                PuzzleProgressRing(progress: shownProgress)
+                if shownStatus == .completed {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 30, weight: .bold))
+                        .foregroundStyle(Brand.accentText)
+                        .transition(.opacity)
+                } else {
+                    Image(systemName: "puzzlepiece.extension.fill")
+                        .font(.system(size: 26))
+                        .foregroundStyle(Brand.accent.opacity(0.7))
+                }
+            }
+            .frame(width: 88, height: 88)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text("\(shownProgress)%")
+                    .font(.title.weight(.bold))
+                    .foregroundStyle(Brand.textPrimary)
+                    .contentTransition(.numericText(value: Double(shownProgress)))
+                    .animation(labelAnimation, value: shownProgress)
+                Text(statusLabel)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Brand.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let caption {
+                    Text(caption)
+                        .font(.subheadline)
+                        .foregroundStyle(Brand.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            ["Progress, \(shownProgress) percent", statusLabel, caption].compactMap { $0 }.joined(separator: ", ")
+        )
+    }
+
+    private var slider: some View {
+        Slider(
+            value: Binding(
+                get: { Double(shownProgress) },
+                set: { newValue in
+                    draftPercent = Int(newValue.rounded())
+                    // VoiceOver steps can arrive without a drag.
+                    if !isDraggingSlider { commitDraft() }
+                }
+            ),
+            in: 0...100,
+            step: 5
+        ) {
+            Text("Progress")
+        } onEditingChanged: { editing in
+            isDraggingSlider = editing
+            if !editing { commitDraft() }
+        }
+        // Do not put .animation on Slider ancestors — it fights the thumb and can block 0%/100%.
+        .tint(Brand.accent)
+        .optionalAccessibilityIdentifier(A11yID.puzzleDetailProgressSlider)
+        .accessibilityValue(PuzzleProgressSemantics.displayLabel(for: shownProgress))
     }
 
     private var labelAnimation: Animation? {
@@ -105,7 +124,7 @@ struct PuzzleProgressSection: View {
     }
 
     private var statusLabel: String {
-        switch status {
+        switch shownStatus {
         case .wishlist:
             return "On wishlist"
         case .todo:
@@ -119,17 +138,11 @@ struct PuzzleProgressSection: View {
         }
     }
 
-    private func applyProgress(_ value: Int, commit: Bool) {
-        let clamped = PuzzleProgressSemantics.clamped(value)
-        // Update bindings without an animation transaction so Slider can settle on 0 / 100.
-        var transaction = Transaction()
-        transaction.disablesAnimations = true
-        withTransaction(transaction) {
-            progressPercent = clamped
-            status = PuzzleProgressSemantics.status(for: clamped)
-        }
-        if commit {
-            onCommit?()
+    private func commitDraft() {
+        guard let draft = draftPercent else { return }
+        draftPercent = nil
+        if draft != progressPercent {
+            onCommit(draft)
         }
     }
 }
@@ -146,7 +159,7 @@ private struct PuzzleProgressRing: View {
         CGFloat(PuzzleProgressSemantics.clamped(progress)) / 100
     }
 
-    private let lineWidth: CGFloat = 16
+    private let lineWidth: CGFloat = 11
 
     var body: some View {
         ZStack {

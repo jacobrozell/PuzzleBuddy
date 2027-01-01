@@ -433,6 +433,13 @@ class PuzzleStore: ObservableObject {
         if let record = fetchRecord(id: puzzleID) {
             record.status = snapshot.previousStatus.rawValue
             record.progressPercent = snapshot.previousProgressPercent
+            if record.timesCompleted == 0, let previousCompletionDate = snapshot.previousCompletionDate {
+                record.completionDate = previousCompletionDate
+            }
+            if snapshot.timeWasFilledFromTimer {
+                record.estimatedTimeHours = nil
+                record.estimatedTimeMinutes = nil
+            }
             if let index = puzzles.firstIndex(where: { $0.id == puzzleID }) {
                 puzzles[index] = puzzleFromRecord(record)
             }
@@ -599,12 +606,14 @@ class PuzzleStore: ObservableObject {
 
         let previousStatus = Puzzle.Status(rawValue: record.status) ?? .todo
         let previousProgressPercent = record.progressPercent
+        let previousCompletionDate = record.completionDate
         var puzzle = puzzle
         try prepareLoanFields(&puzzle)
         puzzle.prepareForPersistence()
 
         let now = Date()
         var leftStatusTimerSeconds: Int?
+        var timeWasFilledFromTimer = false
         if puzzle.status != .inProgress, puzzle.timerRunningSince != nil {
             PuzzleTimerSemantics.pause(puzzle, now: now)
             leftStatusTimerSeconds = puzzle.timerAccumulatedSeconds
@@ -615,6 +624,7 @@ class PuzzleStore: ObservableObject {
                logged: puzzle.estimatedTimeSpent
            ) {
             puzzle.estimatedTimeSpent = prefill
+            timeWasFilledFromTimer = true
         }
         record.apply(from: puzzle)
 
@@ -626,7 +636,9 @@ class PuzzleStore: ObservableObject {
                     puzzleID: puzzle.id,
                     completionID: completionID,
                     previousStatus: previousStatus,
-                    previousProgressPercent: previousProgressPercent
+                    previousProgressPercent: previousProgressPercent,
+                    previousCompletionDate: previousCompletionDate,
+                    timeWasFilledFromTimer: timeWasFilledFromTimer
                 )
                 stagedUndoID = completionID
             }
@@ -743,6 +755,12 @@ class PuzzleStore: ObservableObject {
         )
         let existing = fetchPhotoRecords(puzzleID: puzzle.id)
 
+        let isUnchanged = !normalized.isEmpty
+            && normalized.allSatisfy { $0.storedData != nil }
+            && existing.map(\.id) == normalized.map(\.id)
+            && existing.map(\.sortOrder) == normalized.map(\.sortOrder)
+        if isUnchanged { return }
+
         // Build replacements first, then delete old rows so a failure before insert
         // never leaves the puzzle with zero photos in the pending context.
         let replacements = normalized.map { PuzzlePhotoRecord(from: $0, puzzleID: puzzle.id) }
@@ -750,11 +768,8 @@ class PuzzleStore: ObservableObject {
         replacements.forEach { modelContext.insert($0) }
 
         if let record = fetchRecord(id: puzzle.id) {
-            if normalized.isEmpty {
-                record.imageData = puzzle.image?.jpegData(compressionQuality: 0.30)
-            } else {
-                record.imageData = normalized.first?.image?.jpegData(compressionQuality: 0.30)
-            }
+            record.imageData = normalized.first?.encodedData
+                ?? puzzle.image?.jpegData(compressionQuality: 0.30)
         }
     }
 

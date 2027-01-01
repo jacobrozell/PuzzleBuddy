@@ -16,8 +16,10 @@ struct PuzzleDetail: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.colorScheme) private var colorScheme
     @State private var showRedoConfirmation = false
     @State private var showMarkReturnedConfirmation = false
+    @State private var showsNameInBar = false
     @Binding var puzzle: Puzzle
     var zoomNamespace: Namespace.ID? = nil
 
@@ -27,6 +29,11 @@ struct PuzzleDetail: View {
 
     private var editFormVm: PuzzleFormViewModel? {
         isEditable ? browse.editFormVm : nil
+    }
+
+    /// The name is the page heading, so the bar repeats it only once that scrolls away.
+    private var showsBarTitle: Bool {
+        isEditable || showsNameInBar
     }
 
     private var trimmedNameIsEmpty: Bool {
@@ -61,13 +68,14 @@ struct PuzzleDetail: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView {
-                    DetailView(
+                    PuzzleDetailContent(
                         puzzle: $puzzle,
                         ps: ps,
                         onPuzzleAgain: puzzle.status == .completed ? { showRedoConfirmation = true } : nil,
-                        onMarkReturned: puzzle.isOnLoan ? { showMarkReturnedConfirmation = true } : nil
+                        onMarkReturned: puzzle.isOnLoan ? { showMarkReturnedConfirmation = true } : nil,
+                        onHeadingVisibilityChange: { showsNameInBar = !$0 }
                     )
-                        .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity)
                 }
             }
         }
@@ -75,9 +83,11 @@ struct PuzzleDetail: View {
         .modifier(PuzzleDetailZoomTransition(id: puzzle.id, namespace: zoomNamespace))
         .animation(reduceMotion ? nil : .easeInOut, value: isEditable)
         .navigationBarBackButtonHidden(horizontalSizeClass == .compact)
-        .navigationTitle("\(puzzle.name)")
+        .navigationTitle(showsBarTitle ? puzzle.name : "")
         .navigationBarTitleDisplayMode(.inline)
         .brandNavigationBarBackground()
+        // Otherwise a dark photo passing under the bar can leave its title white on a light page.
+        .toolbarColorScheme(colorScheme, for: .navigationBar)
         .toolbar {
             if isEditable {
                 ToolbarItem(placement: .cancellationAction) {
@@ -262,300 +272,6 @@ struct PuzzleDetail: View {
                 .contentShape(Rectangle())
         }
         .accessibilityLabel("Dismiss undo completion")
-    }
-}
-
-// MARK: - DetailView
-struct DetailView: View {
-    @Binding var puzzle: Puzzle
-    @ObservedObject var ps: PuzzleStore
-    var onPuzzleAgain: (() -> Void)?
-    var onMarkReturned: (() -> Void)?
-    @EnvironmentObject var eh: ErrorHandling
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
-
-    var body: some View {
-        VStack(spacing: DS.Spacing.s4) {
-            summaryPanel
-            if puzzle.status == .inProgress || puzzle.status == .todo {
-                PuzzleTimerCard(puzzle: $puzzle, ps: ps)
-            }
-            progressPanel
-            if !puzzle.completions.isEmpty || puzzle.status == .completed {
-                PuzzleCompletionHistorySection(ps: ps, puzzle: $puzzle)
-            }
-            statsPanel
-        }
-        .padding(.horizontal)
-        .padding(.vertical)
-        .accessibilityElement(children: .contain)
-    }
-
-    private var summaryPanel: some View {
-        GroupBox {
-            PuzzlePhotoGalleryDetail(photos: puzzle.photos, puzzleName: puzzle.name)
-            Text(puzzle.name)
-                .bold()
-                .font(.title3)
-                .foregroundStyle(Brand.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-
-            if puzzle.rating != .none {
-                RatingsView(rating: Binding(get: {
-                    puzzle.rating
-                }, set: { new in
-                    puzzle.rating = new
-                }), isInteractive: false)
-                .allowsHitTesting(false)
-                .padding(.horizontal)
-            }
-
-            if puzzle.difficulty != .none {
-                Text("Difficulty: \(puzzle.difficulty.rawValue)")
-                    .font(.subheadline)
-                    .foregroundStyle(Brand.textSecondary)
-                    .accessibilityLabel(puzzle.difficulty.accessibilityDescription)
-            }
-        }
-        .groupBoxStyle(BrandGroupBoxStyle())
-        .accessibilityIdentifier(A11yID.puzzleDetailSummary)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Puzzle summary")
-    }
-
-    private var detailMetrics: PuzzleDetailMetrics {
-        PuzzleDetailMetrics.compute(pieces: puzzle.pieces, time: puzzle.estimatedTimeSpent)
-    }
-
-    private var progressPanel: some View {
-        GroupBox {
-            PuzzleProgressSection(
-                progressPercent: $puzzle.progressPercent,
-                status: $puzzle.status,
-                onCommit: {
-                    do {
-                        try ps.update(puzzle: puzzle)
-                        if let refreshed = ps.puzzles.first(where: { $0.id == puzzle.id }) {
-                            puzzle = refreshed
-                        }
-                    } catch {
-                        eh.handle(title: "Could not save progress", message: error.localizedDescription)
-                    }
-                },
-                onPuzzleAgain: onPuzzleAgain,
-                onMarkReturned: onMarkReturned
-            )
-        }
-        .groupBoxStyle(BrandGroupBoxStyle())
-        .accessibilityIdentifier(A11yID.puzzleDetailProgress)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Puzzle progress")
-    }
-
-    private var statsPanel: some View {
-        GroupBox {
-            VStack(spacing: DS.Spacing.s4) {
-                detailRow(label: "Status", value: puzzle.status.accessibilityDescription)
-
-                if let source = puzzle.source?.trimmingCharacters(in: .whitespacesAndNewlines), !source.isEmpty {
-                    detailRow(label: "Brand", value: source)
-                }
-
-                if let storageLocation = puzzle.storageLocation?.trimmingCharacters(in: .whitespacesAndNewlines),
-                   !storageLocation.isEmpty {
-                    detailRow(label: "Stored", value: storageLocation)
-                }
-
-                if let purchaseLocation = puzzle.purchaseLocation?.trimmingCharacters(in: .whitespacesAndNewlines),
-                   !purchaseLocation.isEmpty {
-                    detailRow(label: "Bought at", value: purchaseLocation)
-                }
-
-                if let releaseYear = puzzle.releaseYear {
-                    detailRow(label: "Year", value: String(releaseYear))
-                }
-
-                if puzzle.puzzleType != .none {
-                    detailRow(label: "Type", value: puzzle.puzzleType.displayLabel)
-                }
-
-                if puzzle.material != .none {
-                    detailRow(label: "Material", value: puzzle.material.displayLabel)
-                }
-
-                if puzzle.puzzleShape != .none {
-                    detailRow(label: "Shape", value: puzzle.puzzleShape.displayLabel)
-                }
-
-                if puzzle.cutType != .none {
-                    detailRow(label: "Cut type", value: puzzle.cutType.displayLabel)
-                }
-
-                if let dimensions = puzzle.dimensionsText?.trimmingCharacters(in: .whitespacesAndNewlines),
-                   !dimensions.isEmpty {
-                    detailRow(label: "Finished size", value: dimensions)
-                }
-
-                if let price = puzzle.purchasePrice {
-                    detailRow(
-                        label: "Paid",
-                        value: PurchasePriceFormatting.displayLabel(
-                            price: price,
-                            currencyCode: puzzle.purchaseCurrencyCode
-                        )
-                    )
-                }
-
-                if puzzle.status == .completed, puzzle.disposition != .none {
-                    detailRow(label: "After finishing", value: puzzle.disposition.displayLabel)
-                }
-
-                if !puzzle.tags.isEmpty {
-                    detailRow(label: "Tags", value: puzzle.tags.joined(separator: ", "))
-                }
-
-                if let barcode = puzzle.barcode, !barcode.isEmpty {
-                    CopyableDetailRow(
-                        label: "Barcode",
-                        value: barcode,
-                        copiedAnnouncement: "Barcode copied",
-                        accessibilityIdentifier: A11yID.puzzleDetailBarcodeRow
-                    )
-                }
-
-                detailRow(
-                    label: PuzzleDateSemantics.detailDateLabel(for: puzzle.status),
-                    value: puzzle.completionDate.formatted(date: .abbreviated, time: .omitted)
-                )
-
-                if let progressDays = PuzzleDateSemantics.progressDaysLabel(for: puzzle) {
-                    detailRow(label: "Days puzzling", value: progressDays)
-                }
-
-                if let startDate = puzzle.startDate,
-                   PuzzleDateSemantics.showsStartDatePicker(for: puzzle.status) {
-                    detailRow(
-                        label: "Started on",
-                        value: startDate.formatted(date: .abbreviated, time: .omitted)
-                    )
-                }
-
-                detailRow(
-                    label: "Missing pieces",
-                    value: puzzle.hasMissingPieces ? "Yes" : "No"
-                )
-
-                detailRow(
-                    label: "On loan",
-                    value: puzzle.isOnLoan ? "Yes" : "No"
-                )
-
-                if puzzle.isOnLoan {
-                    detailRow(
-                        label: "Loaned to",
-                        value: {
-                            let name = puzzle.loanedToDisplayName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                            return name.isEmpty ? "Someone" : name
-                        }()
-                    )
-                    if let loanedAt = puzzle.loanedAt {
-                        detailRow(
-                            label: "Loaned on",
-                            value: loanedAt.formatted(date: .abbreviated, time: .omitted)
-                        )
-                    }
-                    if let dueBack = PuzzleLoanSemantics.dueBackDisplayValue(for: puzzle) {
-                        detailRow(
-                            label: "Due back",
-                            value: dueBack,
-                            valueColor: PuzzleLoanSemantics.isOverdue(puzzle) ? Brand.accentWarmText : Brand.textPrimary,
-                            accessibilityIdentifier: PuzzleLoanSemantics.isOverdue(puzzle)
-                                ? A11yID.puzzleDetailDueBackOverdue
-                                : nil
-                        )
-                    }
-                }
-
-                if let notes = puzzle.notes?.trimmingCharacters(in: .whitespacesAndNewlines), !notes.isEmpty {
-                    detailRow(label: "Notes", value: notes)
-                }
-
-                if let estimatedTimeSpent = puzzle.estimatedTimeSpent,
-                   let timeLabel = estimatedTimeSpent.displayLabel {
-                    detailRow(label: "Time spent", value: timeLabel)
-                }
-
-                if let paceLabel = detailMetrics.timeBucketLabel {
-                    detailRow(
-                        label: "Finish style",
-                        value: paceLabel,
-                        accessibilityIdentifier: A11yID.puzzleDetailPaceRow
-                    )
-                }
-
-                if let pieces = puzzle.pieces {
-                    detailRow(label: "Pieces", value: "\(pieces)")
-                }
-
-                if let paceValue = detailMetrics.formattedHoursPer1000Pieces {
-                    detailRow(
-                        label: "Speed",
-                        value: paceValue,
-                        accessibilityIdentifier: A11yID.puzzleDetailHoursPer1000Row
-                    )
-                }
-            }
-        }
-        .groupBoxStyle(BrandGroupBoxStyle())
-        .accessibilityIdentifier(A11yID.puzzleDetailStats)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Puzzle details")
-    }
-
-    @ViewBuilder
-    private func detailRow(
-        label: String,
-        value: String,
-        valueColor: Color = Brand.textPrimary,
-        accessibilityIdentifier: String? = nil
-    ) -> some View {
-        if AdaptiveLayout.usesStackedRowLayout(
-            dynamicType: dynamicTypeSize,
-            verticalSizeClass: verticalSizeClass
-        ) {
-            VStack(alignment: .leading, spacing: DS.Spacing.s2) {
-                Text("\(label):")
-                    .font(.subheadline)
-                    .foregroundStyle(Brand.textSecondary)
-                Text(value)
-                    .font(.subheadline.bold())
-                    .foregroundStyle(valueColor)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("\(label), \(value)")
-            .optionalAccessibilityIdentifier(accessibilityIdentifier)
-        } else {
-            HStack {
-                Text("\(label):")
-                    .font(.subheadline)
-                    .foregroundStyle(Brand.textSecondary)
-                Spacer()
-                Text(value)
-                    .font(.subheadline.bold())
-                    .foregroundStyle(valueColor)
-                    .multilineTextAlignment(.trailing)
-                    .lineLimit(4)
-                    .minimumScaleFactor(0.85)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("\(label), \(value)")
-            .optionalAccessibilityIdentifier(accessibilityIdentifier)
-        }
     }
 }
 

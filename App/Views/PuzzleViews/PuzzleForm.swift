@@ -5,23 +5,51 @@
 //  Created by Jacob Rozell on 7/23/22.
 //
 
+import Combine
 import PhotosUI
 import StoreKit
 import SwiftUI
 
 class PuzzleFormViewModel: ObservableObject {
     @Published var puzzle: Puzzle
+    private let initialStatus: Puzzle.Status
+    private let initialCompletionDate: Date
+    private var puzzleChanges: AnyCancellable?
 
-    init() {
-        self.puzzle = .fixture()
+    convenience init() {
+        self.init(puzzle: .fixture())
     }
 
     init(puzzle: Puzzle) {
-        var puzzle = puzzle
         if puzzle.photos.isEmpty, let image = puzzle.image {
             puzzle.photos = [PuzzlePhoto(sortOrder: 0, image: image)]
         }
         self.puzzle = puzzle
+        initialStatus = puzzle.status
+        initialCompletionDate = puzzle.completionDate
+        // `puzzle` is a class, so its own changes do not publish here without this.
+        puzzleChanges = puzzle.objectWillChange.sink { [weak self] _ in
+            self?.objectWillChange.send()
+        }
+    }
+
+    func noteStatusChanged(from previousStatus: Puzzle.Status, to newStatus: Puzzle.Status) {
+        puzzle.noteStatusChanged(from: previousStatus, to: newStatus)
+        stampFinishDateIfCompleted()
+    }
+
+    func applyProgress(_ percent: Int) {
+        let previousStatus = puzzle.status
+        puzzle.applyProgress(percent)
+        if puzzle.status != previousStatus {
+            stampFinishDateIfCompleted()
+        }
+    }
+
+    /// A new finish is dated today. Leaving Completed and coming back keeps the original date.
+    private func stampFinishDateIfCompleted() {
+        guard puzzle.status == .completed else { return }
+        puzzle.completionDate = initialStatus == .completed ? initialCompletionDate : Date()
     }
 }
 
@@ -92,6 +120,7 @@ struct PuzzleFormInternal: View {
     @ObservedObject var formVm: PuzzleFormViewModel
     var allPuzzles: [Puzzle] = []
     @State private var showBarcodeScanner = false
+    @State private var priceText = ""
     @Environment(\.requestReview) private var requestReview
 
     private var barcodeDuplicate: Puzzle? {
@@ -130,7 +159,7 @@ struct PuzzleFormInternal: View {
                 }
                 .accessibilityValue(formVm.puzzle.status.accessibilityDescription)
                 .onChange(of: formVm.puzzle.status) { previousStatus, newStatus in
-                    formVm.puzzle.noteStatusChanged(from: previousStatus, to: newStatus)
+                    formVm.noteStatusChanged(from: previousStatus, to: newStatus)
                 }
             } header: {
                 Text("Puzzle Info")
@@ -166,9 +195,17 @@ struct PuzzleFormInternal: View {
                 .accessibilityHint("Optional. Where you bought it or got it — not the puzzle brand.")
 
                 LabeledContent("Amount paid") {
-                    TextField("19.99", text: purchasePriceBinding)
+                    TextField("19.99", text: $priceText)
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
+                        .onAppear {
+                            if priceText.isEmpty, let price = formVm.puzzle.purchasePrice {
+                                priceText = String(format: "%.2f", price)
+                            }
+                        }
+                        .onChange(of: priceText) { _, newValue in
+                            formVm.puzzle.purchasePrice = PurchasePriceFormatting.parse(newValue)
+                        }
                 }
                 .accessibilityLabel("Amount paid")
                 .accessibilityHint("Optional. Enter how much you paid, such as 19.99.")
@@ -282,8 +319,9 @@ struct PuzzleFormInternal: View {
 
             Section {
                 PuzzleProgressSection(
-                    progressPercent: $formVm.puzzle.progressPercent,
-                    status: $formVm.puzzle.status
+                    progressPercent: formVm.puzzle.progressPercent,
+                    status: formVm.puzzle.status,
+                    onCommit: formVm.applyProgress
                 )
             } header: {
                 Text("Progress")
@@ -360,7 +398,6 @@ struct PuzzleFormInternal: View {
                             .font(.subheadline)
                             .foregroundStyle(Brand.textSecondary)
                         Button("Use timer time") {
-                            formVm.objectWillChange.send()
                             formVm.puzzle.estimatedTimeSpent = timerTime
                         }
                         .buttonStyle(.borderless)
@@ -445,7 +482,7 @@ struct PuzzleFormInternal: View {
                                 formVm.puzzle.loanedAt = Date()
                             }
                             if formVm.puzzle.dueBackDate == nil {
-                                formVm.puzzle.dueBackDate = Calendar.current.date(byAdding: .day, value: 14, to: Date())
+                                formVm.puzzle.dueBackDate = defaultDueBackDate
                             }
                         }
                     }
@@ -464,6 +501,11 @@ struct PuzzleFormInternal: View {
                     )
                     .optionalAccessibilityIdentifier(A11yID.puzzleFormDueBackField)
                     .accessibilityLabel("Due back")
+                    .onAppear {
+                        if formVm.puzzle.dueBackDate == nil {
+                            formVm.puzzle.dueBackDate = defaultDueBackDate
+                        }
+                    }
                 }
 
                 VStack(alignment: .leading, spacing: DS.Spacing.s2) {
@@ -536,21 +578,20 @@ struct PuzzleFormInternal: View {
         Binding(
             get: { formVm.puzzle.loanedToDisplayName ?? "" },
             set: { newValue in
-                formVm.puzzle.loanedToDisplayName = FriendSemantics.normalizedDisplayName(newValue)
+                formVm.puzzle.loanedToDisplayName = newValue.isEmpty ? nil : newValue
             }
         )
     }
 
     private var dueBackBinding: Binding<Date> {
         Binding(
-            get: {
-                if let stored = formVm.puzzle.dueBackDate { return stored }
-                let fallback = Calendar.current.date(byAdding: .day, value: 14, to: Date()) ?? Date()
-                formVm.puzzle.dueBackDate = fallback
-                return fallback
-            },
+            get: { formVm.puzzle.dueBackDate ?? defaultDueBackDate },
             set: { formVm.puzzle.dueBackDate = $0 }
         )
+    }
+
+    private var defaultDueBackDate: Date {
+        Calendar.current.date(byAdding: .day, value: 14, to: Date()) ?? Date()
     }
 
     private var releaseYearOptions: [Int] {
@@ -572,55 +613,16 @@ struct PuzzleFormInternal: View {
         )
     }
 
-    private var storageLocationBinding: Binding<String> {
-        Binding(
-            get: { formVm.puzzle.storageLocation ?? "" },
-            set: { newValue in
-                let trimmed = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
-                formVm.puzzle.storageLocation = trimmed.isEmpty ? nil : String(trimmed.prefix(200))
-            }
-        )
-    }
+    private var storageLocationBinding: Binding<String> { textBinding(\.storageLocation, limit: 200) }
+    private var purchaseLocationBinding: Binding<String> { textBinding(\.purchaseLocation, limit: 200) }
+    private var dimensionsBinding: Binding<String> { textBinding(\.dimensionsText, limit: 80) }
+    private var sourceBinding: Binding<String> { textBinding(\.source, limit: 200) }
 
-    private var purchaseLocationBinding: Binding<String> {
+    /// Keeps spaces while typing. `prepareForPersistence` trims on save.
+    private func textBinding(_ keyPath: ReferenceWritableKeyPath<Puzzle, String?>, limit: Int) -> Binding<String> {
         Binding(
-            get: { formVm.puzzle.purchaseLocation ?? "" },
-            set: { newValue in
-                let trimmed = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
-                formVm.puzzle.purchaseLocation = trimmed.isEmpty ? nil : String(trimmed.prefix(200))
-            }
-        )
-    }
-
-    private var purchasePriceBinding: Binding<String> {
-        Binding(
-            get: {
-                guard let price = formVm.puzzle.purchasePrice else { return "" }
-                return String(format: "%.2f", price)
-            },
-            set: { newValue in
-                formVm.puzzle.purchasePrice = PurchasePriceFormatting.parse(newValue)
-            }
-        )
-    }
-
-    private var dimensionsBinding: Binding<String> {
-        Binding(
-            get: { formVm.puzzle.dimensionsText ?? "" },
-            set: { newValue in
-                let trimmed = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
-                formVm.puzzle.dimensionsText = trimmed.isEmpty ? nil : String(trimmed.prefix(80))
-            }
-        )
-    }
-
-    private var sourceBinding: Binding<String> {
-        Binding(
-            get: { formVm.puzzle.source ?? "" },
-            set: { newValue in
-                let trimmed = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
-                formVm.puzzle.source = trimmed.isEmpty ? nil : String(trimmed.prefix(200))
-            }
+            get: { formVm.puzzle[keyPath: keyPath] ?? "" },
+            set: { formVm.puzzle[keyPath: keyPath] = $0.isEmpty ? nil : String($0.prefix(limit)) }
         )
     }
 
@@ -646,6 +648,10 @@ struct SubmitAddButton: View {
     @Binding var isPresented: Bool
     var compact: Bool = false
 
+    private var nameIsBlank: Bool {
+        formVm.puzzle.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     var body: some View {
         Button {
             save()
@@ -659,9 +665,9 @@ struct SubmitAddButton: View {
         .modifier(SubmitAddButtonStyle(compact: compact))
         .optionalAccessibilityIdentifier(A11yID.puzzleFormSubmitButton)
         .accessibilityLabel("Save puzzle")
-        .accessibilityHint(formVm.puzzle.name.isEmpty ? "Enter a puzzle name to enable saving" : "Saves this puzzle to your collection")
-        .disabled(formVm.puzzle.name.isEmpty)
-        .opacity(formVm.puzzle.name.isEmpty ? 0.6 : 1.0)
+        .accessibilityHint(nameIsBlank ? "Enter a puzzle name to enable saving" : "Saves this puzzle to your collection")
+        .disabled(nameIsBlank)
+        .opacity(nameIsBlank ? 0.6 : 1.0)
     }
 
     private func save() {
