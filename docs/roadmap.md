@@ -33,7 +33,7 @@ Puzzle Buddy uses **staged releases** controlled by `ProductService` feature fla
 | **1.0.0** (shipped) | Local-first catalog | — | SwiftData on device |
 | **1.1.0** (shipped) | Completion history, On loan, Duo, in-app stopwatch | `isFriendsListEnabled` (off) | SwiftData on device |
 | **1.2.0** (in review) | Home screen widgets, puzzle page redesign | — | SwiftData on device; widget reads an App Group snapshot |
-| **1.3.0** | Year in review, swipe between puzzles on detail | — | No schema for the swipe. Check iPhone, iPad, and Android first. |
+| **1.3.0** (first shared iOS and Android release) | Year in review, swipe between puzzles on detail | — | No schema for the swipe. Check iPhone, iPad, and Android first. |
 | **Later** | Timer sessions, optional accounts; re-ship import/export UI | TBD | SwiftData; cloud TBD |
 
 Firebase in all releases: **Analytics + Crashlytics only** ([telemetry.md](telemetry.md)). No Auth, Firestore, or push in the app today.
@@ -478,7 +478,7 @@ No push notification telemetry — FCM removed from app.
 | **Widgets / Live Activities** | Puzzle timer or backlog widget — [spec](../specs/planned/home-screen-widget.md) |
 | **Share extension** | Add puzzle from Safari or Photos share sheet |
 | **macOS / visionOS** | Not planned; iOS 18+ iPhone and iPad only |
-| **Android** | Separate repo, `PuzzleBuddy-Android`. Matches 1.2.0. Not on Play yet |
+| **Android** | Separate repo, `PuzzleBuddy-Android`. Ships to Play as 1.0.0 with the 1.2.0 features. Same version number as iOS from 1.3.0 |
 
 ---
 
