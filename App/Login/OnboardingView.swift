@@ -21,7 +21,7 @@ enum OnboardingStorage {
 
     static func markComplete() {
         UserDefaults.standard.set(true, forKey: key)
-        // First-run users already saw 1.1 features in onboarding — skip the upgrader sheet.
+        // First-run users have nothing to catch up on, so skip the upgrader sheet.
         WhatsNewPrompt.markSeen()
     }
 

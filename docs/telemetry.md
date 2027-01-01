@@ -115,7 +115,7 @@ Defined in `PuzzleAnalyticsEventMapping.allowlistedEvents`:
 | `puzzle_completion_undone` | same | `PuzzleStore.undoLastCompletion` | Same-session accidental-complete undo |
 | `puzzle_timer_started` | same | `PuzzleStore.startTimer` | In-Progress timer started (1.2.0) |
 | `puzzle_timer_paused` | same | `PuzzleStore.pauseTimer` / `resetTimer` / `startTimer` / `update` | `reason` + `duration_bucket`; no per-tick events |
-| `whats_new_shown` | same | `WhatsNewView` | 1.1 upgrader notes sheet |
+| `whats_new_shown` | same | `WhatsNewView` | Upgrader notes sheet (1.2 copy) |
 | `whats_new_dismissed` | same | `PuzzleView` | User dismissed What's New |
 | `settings_collection_exported` | same | *(legacy allowlist; Settings export UI removed 1.1.0)* | — |
 | `shopping_scan_match` | same | `ShoppingModeView` | Duplicate found |

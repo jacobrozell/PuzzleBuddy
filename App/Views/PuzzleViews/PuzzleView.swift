@@ -89,7 +89,7 @@ struct PuzzleView: View {
 
     private func dismissWhatsNew() {
         WhatsNewPrompt.markSeen()
-        AppLog.shared.info(.ui, eventName: "whats_new_dismissed", message: "Dismissed 1.1 What's New notes.")
+        AppLog.shared.info(.ui, eventName: "whats_new_dismissed", message: "Dismissed What's New notes.")
     }
 
     private func noticeBanner(

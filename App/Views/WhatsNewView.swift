@@ -53,7 +53,7 @@ struct WhatsNewView: View {
                     Button(WhatsNewCopy.dismissTitle, action: onDismiss)
                         .buttonStyle(BrandPrimaryButtonStyle(expandHorizontally: true))
                         .accessibilityIdentifier(A11yID.whatsNewDismissButton)
-                        .accessibilityHint("Closes the 1.1 update notes")
+                        .accessibilityHint("Closes the update notes")
                 }
                 .padding(DS.Spacing.s5)
             }
@@ -63,7 +63,7 @@ struct WhatsNewView: View {
         }
         .accessibilityIdentifier(A11yID.whatsNewSheet)
         .onAppear {
-            AppLog.shared.info(.ui, eventName: "whats_new_shown", message: "Showed 1.1 What's New notes.")
+            AppLog.shared.info(.ui, eventName: "whats_new_shown", message: "Showed What's New notes.")
         }
     }
 }

@@ -81,13 +81,22 @@ final class WhatsNewPromptTests: XCTestCase {
         XCTAssertFalse(WhatsNewPrompt.isVersion("1.2.0", olderThan: "1.1.0"))
     }
 
-    func testCopyMentionsHistoryLoanTimerAndRedo() {
+    func testPresentsAgainForSomeoneWhoSawThe11Notes() {
+        XCTAssertTrue(
+            WhatsNewPrompt.shouldPresent(
+                onboardingComplete: true,
+                seenVersion: "1.1.0",
+                isUITesting: false,
+                isMarketingCapture: false
+            )
+        )
+    }
+
+    func testCopyCoversThe12Features() {
         let joined = WhatsNewCopy.items.map { "\($0.title) \($0.message)" }.joined(separator: " ")
-        XCTAssertTrue(joined.localizedCaseInsensitiveContains("finish"))
-        XCTAssertTrue(joined.localizedCaseInsensitiveContains("loan"))
-        XCTAssertTrue(joined.localizedCaseInsensitiveContains("timer"))
-        XCTAssertTrue(joined.localizedCaseInsensitiveContains("duo"))
-        XCTAssertTrue(joined.localizedCaseInsensitiveContains("again"))
-        XCTAssertEqual(WhatsNewCopy.items.count, 5)
+        for word in ["widget", "photos", "stored", "barcode", "timer"] {
+            XCTAssertTrue(joined.localizedCaseInsensitiveContains(word), word)
+        }
+        XCTAssertTrue(WhatsNewCopy.title.contains("1.2"))
     }
 }

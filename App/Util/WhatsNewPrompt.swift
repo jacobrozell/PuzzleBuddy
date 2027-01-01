@@ -2,13 +2,13 @@
 //  WhatsNewPrompt.swift
 //  Puzzle Buddy
 //
-//  One-time 1.1.0 notes for users who already finished 1.0 onboarding.
+//  One-time 1.2.0 notes for users who updated from an earlier version.
 //
 
 import Foundation
 
 enum WhatsNewPrompt {
-    static let notesVersion = "1.1.0"
+    static let notesVersion = "1.2.0"
 
     static func shouldPresent(
         onboardingComplete: Bool,
@@ -79,40 +79,40 @@ enum WhatsNewCopy {
         let symbolName: String
     }
 
-    static let title = "What's New in 1.1"
+    static let title = "What's New in 1.2"
     static let subtitle = "A few upgrades for the collection you already keep."
     static let dismissTitle = "Got it"
 
     static let items: [Item] = [
         Item(
-            id: "history",
-            title: "Fix a finish",
-            message: "Edit or delete a completion if you tapped Complete by accident.",
-            symbolName: "clock.arrow.circlepath"
+            id: "widgets",
+            title: "Home screen widgets",
+            message: "On the table shows the puzzle you’re working on. Collection shows your shelf and stats.",
+            symbolName: "square.grid.2x2"
         ),
         Item(
-            id: "loan",
-            title: "On loan",
-            message: "Track boxes you’ve lent out, and see when they’re overdue.",
-            symbolName: "person.fill.checkmark"
+            id: "detail",
+            title: "A new puzzle page",
+            message: "Bigger photos you can swipe through, the key numbers up top, and details grouped into cards.",
+            symbolName: "photo.on.rectangle"
+        ),
+        Item(
+            id: "stored",
+            title: "Where it’s stored",
+            message: "Note the shelf, bin, or room a box lives in.",
+            symbolName: "archivebox"
+        ),
+        Item(
+            id: "typed-barcode",
+            title: "Check without the camera",
+            message: "Type a barcode in Check duplicate when you can’t scan the box.",
+            symbolName: "barcode"
         ),
         Item(
             id: "timer",
-            title: "Time a puzzle",
-            message: "Start and pause a timer on an in-progress puzzle. Only one runs at a time, and it can fill in how long it took.",
+            title: "Start from To-Do",
+            message: "Start the timer on a To-Do puzzle and it moves to In progress.",
             symbolName: "timer"
-        ),
-        Item(
-            id: "duo",
-            title: "iPhone Duo",
-            message: "The catalog fills the outer display and opens wide on the inner display.",
-            symbolName: "rectangle.split.2x1"
-        ),
-        Item(
-            id: "redo",
-            title: "Puzzle again",
-            message: "Start another go without losing the finishes you already logged.",
-            symbolName: "arrow.counterclockwise"
         ),
     ]
 }
